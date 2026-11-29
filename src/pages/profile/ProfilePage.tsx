@@ -23,6 +23,7 @@ import TournamentBadges from './TournamentBadges';
 import DoodlesGallery from './DoodlesGallery';
 import { SortableSection } from './SortableSection';
 import ImageCropModal from './ImageCropModal';
+import type { Area } from 'react-easy-crop';
 import { usePageOnboarding, type Step } from '../../hooks/usePageOnboarding';
 import { PointsStarBadge } from '../../components/PointsStarBadge';
 import { CrownBadge } from '../../components/CrownBadge';
@@ -101,6 +102,8 @@ const ProfilePage = () => {
   const [sectionOrder, setSectionOrder] = useState<string[]>(['medals', 'content', 'charts', 'doodles']);
   const [showCropModal, setShowCropModal] = useState(false);
   const [imageToCrop, setImageToCrop] = useState<string | null>(null);
+  const [selectedPictureFile, setSelectedPictureFile] = useState<File | null>(null);
+  const [profilePictureCrop, setProfilePictureCrop] = useState<Area | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   
   // Form state
@@ -186,6 +189,7 @@ const ProfilePage = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      setSelectedPictureFile(file);
       // Create a preview URL for the crop modal
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -196,14 +200,18 @@ const ProfilePage = () => {
     }
   };
 
-  const handleCropComplete = (croppedImageBlob: Blob) => {
-    // Convert blob to File
-    const file = new File([croppedImageBlob], 'profile-picture.jpg', { type: 'image/jpeg' });
-    setFormData(prev => ({ ...prev, profile_picture: file }));
-    
-    // Create preview URL from the cropped blob
-    const previewUrl = URL.createObjectURL(croppedImageBlob);
-    setPreviewImageUrl(previewUrl);
+  const handleCropComplete = (croppedImageBlob: Blob | null, cropArea: Area) => {
+    if (croppedImageBlob) {
+      // Convert blob to File
+      const file = new File([croppedImageBlob], 'profile-picture.jpg', { type: 'image/jpeg' });
+      setFormData(prev => ({ ...prev, profile_picture: file }));
+      setProfilePictureCrop(null);
+      setPreviewImageUrl(URL.createObjectURL(croppedImageBlob));
+    } else if (selectedPictureFile) {
+      setFormData(prev => ({ ...prev, profile_picture: selectedPictureFile }));
+      setProfilePictureCrop(cropArea);
+      setPreviewImageUrl(URL.createObjectURL(selectedPictureFile));
+    }
     
     setShowCropModal(false);
     setImageToCrop(null);
@@ -247,6 +255,9 @@ const ProfilePage = () => {
       
       if (formData.profile_picture) {
         formDataToSend.append('profile_picture', formData.profile_picture);
+        if (profilePictureCrop) {
+          formDataToSend.append('profile_picture_crop', JSON.stringify(profilePictureCrop));
+        }
       }
       
       const updatedProfile =
@@ -256,6 +267,7 @@ const ProfilePage = () => {
       setProfile(updatedProfile);
       setIsEditMode(false);
       setFormData(prev => ({ ...prev, profile_picture: null }));
+      setProfilePictureCrop(null);
       
       // Clean up preview URL after saving
       if (previewImageUrl) {
@@ -291,6 +303,7 @@ const ProfilePage = () => {
       weird_facts: profile.weird_facts || '',
       profile_picture: null,
     });
+    setProfilePictureCrop(null);
     setIsEditMode(false);
     setSaveError(null);
     

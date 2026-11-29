@@ -4,10 +4,18 @@ import type { Area } from 'react-easy-crop';
 import { X } from 'lucide-react';
 import './ImageCropModal.css';
 
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 3;
+const CROP_BACKGROUND = '#000000';
+
 interface ImageCropModalProps {
   imageSrc: string;
   onClose: () => void;
-  onCropComplete: (croppedImageBlob: Blob) => void;
+  /**
+   * Receives the cropped image, or `null` for animated GIFs (a canvas would
+   * flatten them to one frame) — upload the original file with `cropArea` instead.
+   */
+  onCropComplete: (croppedImageBlob: Blob | null, cropArea: Area) => void;
 }
 
 const ImageCropModal = ({ imageSrc, onClose, onCropComplete }: ImageCropModalProps) => {
@@ -52,18 +60,10 @@ const ImageCropModal = ({ imageSrc, onClose, onCropComplete }: ImageCropModalPro
     canvas.width = pixelCrop.width;
     canvas.height = pixelCrop.height;
 
-    // Draw the cropped image
-    ctx.drawImage(
-      image,
-      pixelCrop.x,
-      pixelCrop.y,
-      pixelCrop.width,
-      pixelCrop.height,
-      0,
-      0,
-      pixelCrop.width,
-      pixelCrop.height
-    );
+    // When zoomed out the crop area extends past the image, so fill the gaps
+    ctx.fillStyle = CROP_BACKGROUND;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, -pixelCrop.x, -pixelCrop.y);
 
     // Convert to blob
     return new Promise((resolve, reject) => {
@@ -85,8 +85,13 @@ const ImageCropModal = ({ imageSrc, onClose, onCropComplete }: ImageCropModalPro
     if (!croppedAreaPixels) return;
 
     try {
+      if (imageSrc.startsWith('data:image/gif')) {
+        onCropComplete(null, croppedAreaPixels);
+        onClose();
+        return;
+      }
       const croppedImage = await getCroppedImg(imageSrc, croppedAreaPixels);
-      onCropComplete(croppedImage);
+      onCropComplete(croppedImage, croppedAreaPixels);
       onClose();
     } catch (error) {
       console.error('Error cropping image:', error);
@@ -108,6 +113,9 @@ const ImageCropModal = ({ imageSrc, onClose, onCropComplete }: ImageCropModalPro
               image={imageSrc}
               crop={crop}
               zoom={zoom}
+              minZoom={MIN_ZOOM}
+              maxZoom={MAX_ZOOM}
+              restrictPosition={zoom >= 1}
               aspect={1}
               onCropChange={onCropChange}
               onZoomChange={onZoomChange}
@@ -121,8 +129,8 @@ const ImageCropModal = ({ imageSrc, onClose, onCropComplete }: ImageCropModalPro
               <label>Zoom:</label>
               <input
                 type="range"
-                min={1}
-                max={3}
+                min={MIN_ZOOM}
+                max={MAX_ZOOM}
                 step={0.1}
                 value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
