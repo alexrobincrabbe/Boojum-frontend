@@ -12,7 +12,8 @@
 
 /* Column layout - desktop: side by side, mobile: stacked */
 .leaderboards-page .col-lg-4,
-.leaderboards-page .col-lg-6 {
+.leaderboards-page .col-lg-6,
+.leaderboards-page .col-lg-8 {
   flex: 0 0 100%;
   padding: 0 10px;
   margin-bottom: 20px;
@@ -27,6 +28,15 @@
   .leaderboards-page .col-lg-6 {
     flex: 0 0 50%;
     max-width: 50%;
+  }
+
+  .leaderboards-page .col-lg-8 {
+    flex: 0 0 66.666667%;
+    max-width: 66.666667%;
+  }
+
+  .leaderboards-page .offset-lg-2 {
+    margin-left: 16.666667%;
   }
 }
 
@@ -120,7 +130,8 @@
 }
 
 #gameMode,
-#leaderboardType {
+#leaderboardType,
+#pointsPeriod {
   border-radius: 8px;
   font-size: 100%;
   background-color: #13132a;
@@ -133,10 +144,18 @@
   text-shadow: var(--glow-blue-text);
 }
 
+#pointsPeriod {
+  color: var(--color-yellow);
+  text-shadow: var(--glow-yellow-text);
+}
+
 #gameMode option,
-#leaderboardType option {
+#leaderboardType option,
+#pointsPeriod option {
   background-color: #13132a;
   color: white;
+  font-family: "Quicksand", sans-serif !important;
+  font-weight: 700 !important;
 }
 
 /* Color game mode options */
@@ -162,25 +181,34 @@
   text-shadow: var(--glow-blue-text);
 }
 
+#pointsPeriod option {
+  color: var(--color-yellow);
+  text-shadow: var(--glow-yellow-text);
+}
+
 /* Highlight colors for hover and selection - translucent blue */
 #gameMode option:hover,
-#leaderboardType option:hover {
+#leaderboardType option:hover,
+#pointsPeriod option:hover {
   background-color: var(--bg-blue-30);
 }
 
 #gameMode option:checked,
-#leaderboardType option:checked {
+#leaderboardType option:checked,
+#pointsPeriod option:checked {
   background-color: var(--bg-blue-30);
 }
 
 #gameMode:focus,
-#leaderboardType:focus {
+#leaderboardType:focus,
+#pointsPeriod:focus {
   outline: none;
   background-color: var(--bg-blue-20);
 }
 
 #gameMode:focus option:checked,
-#leaderboardType:focus option:checked {
+#leaderboardType:focus option:checked,
+#pointsPeriod:focus option:checked {
   background-color: var(--bg-blue-30);
 }
 
@@ -316,15 +344,16 @@
   }
 
   #gameMode,
-  #leaderboardType {
+  #leaderboardType,
+  #pointsPeriod {
     border-radius: 8px;
     font-size: 100%;
-    color: #eb539e;
     border: 3px solid var(--color-pink);
     width: 100%;
   }
-}
 
-#gameMode option, #leaderboardType option {
-  font-family: "bungee hairline", sans-serif !important;
+  #gameMode,
+  #leaderboardType {
+    color: #eb539e;
+  }
 }

@@ -116,7 +116,6 @@ export default function PointsPage() {
             className="yellow-border"
             value={period}
             onChange={handlePeriodChange}
-            style={{ color: 'var(--color-yellow)' }}
           >
             <option value="weekly">This Week</option>
             <option value="all-time">All-Time</option>
