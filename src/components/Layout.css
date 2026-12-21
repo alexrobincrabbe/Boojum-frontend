@@ -542,7 +542,7 @@
     left: 0;
     right: 0;
     height: var(--mobile-bottom-bar-height);
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-bottom: var(--boojum-safe-bottom, env(safe-area-inset-bottom, 0));
     background-color: rgba(19, 19, 42, 0.98);
     backdrop-filter: blur(10px);
     border-top: 2px solid var(--color-blue);
@@ -597,16 +597,16 @@
   }
 
   .main-content {
-    padding-bottom: calc(var(--mobile-bottom-bar-height) + env(safe-area-inset-bottom, 0));
+    padding-bottom: calc(var(--mobile-bottom-bar-height) + var(--boojum-safe-bottom, env(safe-area-inset-bottom, 0)));
   }
 
   .sidebar-overlay {
-    bottom: calc(var(--mobile-bottom-bar-height) + env(safe-area-inset-bottom, 0));
+    bottom: calc(var(--mobile-bottom-bar-height) + var(--boojum-safe-bottom, env(safe-area-inset-bottom, 0)));
   }
 
   .left-sidebar,
   .right-sidebar {
-    bottom: calc(var(--mobile-bottom-bar-height) + env(safe-area-inset-bottom, 0));
+    bottom: calc(var(--mobile-bottom-bar-height) + var(--boojum-safe-bottom, env(safe-area-inset-bottom, 0)));
     height: auto;
   }
 

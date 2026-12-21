@@ -68,6 +68,7 @@ import BotTracePage from "./pages/admin/BotTracePage";
 import BotMemoriesPage from "./pages/admin/BotMemoriesPage";
 import CreateCustomRoomPage from "./pages/custom-room/CreateCustomRoomPage";
 import PrivacyPolicyPage from "./pages/privacy-policy/PrivacyPolicyPage";
+import AndroidOAuthCallbackPage from "./pages/oauth/AndroidOAuthCallbackPage";
 import "./App.css";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
@@ -396,6 +397,7 @@ function App() {
               <Route path="/admin/bot-memories" element={<BotMemoriesPage />} />
               <Route path="/custom-room" element={<CreateCustomRoomPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/oauth/android-callback" element={<AndroidOAuthCallbackPage />} />
               <Route path="/rooms/guest/:roomId/" element={<GameRoom />} />
               <Route path="/" element={<HomePage />} />
             </Route>

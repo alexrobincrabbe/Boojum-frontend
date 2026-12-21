@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Loading } from '../../../components/Loading';
 import { toast } from 'react-toastify';
-import { dashboardAPI } from '../../../services/api';
+import { accountAPI, dashboardAPI } from '../../../services/api';
 import { resetAllOnboarding } from '../../../hooks/usePageOnboarding';
+import { useAuth } from '../../../contexts/AuthContext';
 
 interface AccountBundle {
   email?: string;
@@ -16,6 +18,11 @@ const AccountTab = ({ bundle }: { bundle?: AccountBundle | null }) => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(true);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const { logout } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const initFromBundle = () => {
@@ -170,6 +177,67 @@ const AccountTab = ({ bundle }: { bundle?: AccountBundle | null }) => {
             </div>
             <button type="submit" className="dashboard-button" id="change-password-button">
               Change Password
+            </button>
+          </form>
+        </div>
+        <div className="account-section">
+          <h3>Delete account</h3>
+          <p>
+            Deleting your account permanently removes your profile, scores, saved boards, and login.
+            This cannot be undone.
+          </p>
+          <form
+            className="password-form"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (deleteConfirm !== 'DELETE') {
+                toast.error('Type DELETE to confirm account deletion.');
+                return;
+              }
+              if (!window.confirm('Delete your Boojum account permanently?')) {
+                return;
+              }
+              setDeleting(true);
+              try {
+                await accountAPI.deleteAccount({
+                  password: deletePassword,
+                  confirm: deleteConfirm,
+                });
+                logout();
+                toast.success('Your account has been deleted.');
+                navigate('/');
+              } catch (error: unknown) {
+                const message =
+                  typeof error === 'object' && error && 'response' in error
+                    ? (error as { response?: { data?: { error?: string } } }).response?.data?.error
+                    : undefined;
+                toast.error(message || 'Could not delete the account.');
+              } finally {
+                setDeleting(false);
+              }
+            }}
+          >
+            <div>
+              <label htmlFor="delete-password">Password (leave blank if you only use Google Sign-In):</label>
+              <input
+                type="password"
+                id="delete-password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="delete-confirm">Type DELETE to confirm:</label>
+              <input
+                type="text"
+                id="delete-confirm"
+                value={deleteConfirm}
+                onChange={(e) => setDeleteConfirm(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit" className="dashboard-button" disabled={deleting} style={{ backgroundColor: '#ef4444' }}>
+              {deleting ? 'Deleting…' : 'Delete account'}
             </button>
           </form>
         </div>

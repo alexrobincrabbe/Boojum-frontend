@@ -55,6 +55,48 @@ body,
   -moz-osx-font-smoothing: grayscale;
 }
 
+html.capacitor-android,
+html.capacitor-android body,
+html.capacitor-android #root {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+html.capacitor-android {
+  --boojum-safe-top: env(safe-area-inset-top, var(--safe-area-inset-top, 0px));
+  --boojum-safe-bottom: env(safe-area-inset-bottom, var(--safe-area-inset-bottom, 0px));
+}
+
+html.capacitor-android body {
+  padding-top: var(--boojum-safe-top);
+  padding-bottom: var(--boojum-safe-bottom);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+html.capacitor-android .top-bar {
+  padding-top: var(--boojum-safe-top);
+  height: calc(70px + var(--boojum-safe-top));
+}
+
+html.capacitor-android .main-content {
+  padding-top: calc(90px + var(--boojum-safe-top));
+}
+
+html.capacitor-android input,
+html.capacitor-android textarea,
+html.capacitor-android select {
+  font-size: 16px;
+}
+
+html.capacitor-android.keyboard-open .mobile-bottom-bar {
+  display: none;
+}
+
+html.capacitor-android.keyboard-open .main-content {
+  padding-bottom: 16px;
+}
+
 /* Set Bungee Hairline for all headers */
 h1, h2, h3, h4, h5, h6 {
   font-family: "Bungee Hairline", sans-serif;

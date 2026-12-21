@@ -4,6 +4,8 @@ import { X } from 'lucide-react';
 import { authAPI } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-toastify';
+import { ReportContentButton } from '../../components/ReportContentButton';
+import { isUserBlocked } from '../../utils/moderation';
 import './DoodleFullscreenModal.css';
 
 interface Doodle {
@@ -276,7 +278,7 @@ const DoodleFullscreenModal = ({ doodle, onClose }: DoodleFullscreenModalProps) 
               <div className="doodle-comments-empty">No comments yet. Be the first to comment!</div>
             ) : (
               <div className="doodle-comments-list">
-                {comments.map((comment) => (
+                {comments.filter((comment) => !isUserBlocked(comment.user.username)).map((comment) => (
                   <div key={comment.id} className="doodle-comment-item">
                     <div className="doodle-comment-header">
                       {comment.user.profile_url ? (
@@ -310,6 +312,12 @@ const DoodleFullscreenModal = ({ doodle, onClose }: DoodleFullscreenModalProps) 
                           Delete
                         </button>
                       )}
+                      <ReportContentButton
+                        contentType="doodle_comment"
+                        contentId={comment.id}
+                        reportedUsername={comment.user.username}
+                        snippet={comment.comment_text}
+                      />
                     </div>
                     <div className="doodle-comment-text">{comment.comment_text}</div>
                     
@@ -362,7 +370,7 @@ const DoodleFullscreenModal = ({ doodle, onClose }: DoodleFullscreenModalProps) 
 
                     {comment.replies && comment.replies.length > 0 && (
                       <div className="doodle-comment-replies">
-                        {comment.replies.map((reply) => (
+                        {comment.replies.filter((reply) => !isUserBlocked(reply.user.username)).map((reply) => (
                           <div key={reply.id} className="doodle-comment-reply">
                             <div className="doodle-comment-header">
                               {reply.user.profile_url ? (
@@ -396,6 +404,12 @@ const DoodleFullscreenModal = ({ doodle, onClose }: DoodleFullscreenModalProps) 
                                   Delete
                                 </button>
                               )}
+                              <ReportContentButton
+                                contentType="doodle_comment"
+                                contentId={reply.id}
+                                reportedUsername={reply.user.username}
+                                snippet={reply.comment_text}
+                              />
                             </div>
                             <div className="doodle-comment-text">{reply.comment_text}</div>
                           </div>

@@ -10,6 +10,7 @@ import { ScoresModal } from '../game-room/components/ScoresModal';
 import { toast } from 'react-toastify';
 import { lobbyAPI } from '../../services/api';
 import { notifyBoardScoresUpdated } from '../../utils/boardAlerts';
+import { getWsBaseUrl } from '../../config/endpoints';
 import '../game-room/GameRoom.css';
 
 export default function DailyBoardGameRoom() {
@@ -80,13 +81,7 @@ export default function DailyBoardGameRoom() {
   // Custom WebSocket URL for daily boards
   const wsUrl = useMemo(() => {
     if (!dailyBoardId) return '';
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-    const djangoBaseUrl = apiBaseUrl.replace('/api', '');
-    // Convert VITE_WS_BASE_URL from https:// to wss:// if set, otherwise use fallback
-    const wsBaseUrlEnv = import.meta.env.VITE_WS_BASE_URL;
-    const wsBaseUrl = wsBaseUrlEnv
-      ? wsBaseUrlEnv.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:')
-      : djangoBaseUrl.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:');
+    const wsBaseUrl = getWsBaseUrl();
     // Include from_archive parameter if present - WebSocket query strings go after the path
     const queryString = fromArchive ? '?from_archive=true' : '';
     return `${wsBaseUrl}/ws/dailyboard/play/${dailyBoardId}/${queryString}`;

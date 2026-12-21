@@ -6,6 +6,8 @@ import { toast } from 'react-toastify';
 import Quill from 'quill';
 import 'quill/dist/quill.snow.css';
 import { Loading } from '../../components/Loading';
+import { ReportContentButton } from '../../components/ReportContentButton';
+import { isUserBlocked } from '../../utils/moderation';
 import './ViewPostPage.css';
 
 interface Reply {
@@ -331,6 +333,12 @@ const ViewPostPage = () => {
                     </Link>{' '}
                     {post.created_on_ago}
                   </span>
+                  <ReportContentButton
+                    contentType="forum_post"
+                    contentId={post.id}
+                    reportedUsername={post.author.username}
+                    snippet={post.title}
+                  />
                 </div>
               </div>
             </div>
@@ -388,7 +396,7 @@ const ViewPostPage = () => {
 
         {/* Replies */}
         <div id="replies">
-          {post.replies.map((reply) => (
+          {post.replies.filter((reply) => !isUserBlocked(reply.author.username)).map((reply) => (
             <div key={reply.id} className="reply-wrapper" data-reply-id={reply.id}>
               <hr />
               <p>
@@ -426,6 +434,12 @@ const ViewPostPage = () => {
                       <em style={{ color: 'grey' }}>{reply.created_on_ago}</em>
                     </div>
                     <div className="reply-footer">
+                      <ReportContentButton
+                        contentType="forum_reply"
+                        contentId={reply.id}
+                        reportedUsername={reply.author.username}
+                        snippet={reply.text}
+                      />
                       {isAuthenticated && (reply.author.id === user?.id || (user as any)?.is_superuser) && (
                         <>
                           <button

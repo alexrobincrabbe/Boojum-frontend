@@ -1,6 +1,7 @@
 // src/ws/useGameSocket.ts
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { InboundMessage, OutboundMessage } from './protocol';
+import { NATIVE_RESUME_EVENT } from '../native/capacitorApp';
 
 export type ConnectionState =
   | 'connecting'
@@ -623,16 +624,36 @@ export function useGameSocket({
           reconnectTimeoutRef.current = null;
         }
       } else {
-        // Resume if closed and not manual close
-        if (!isManualCloseRef.current && connectionState === 'closed' && isOnlineRef.current) {
+        const socket = wsRef.current;
+        const socketAlive =
+          socket &&
+          (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING);
+        // Resume if the socket died while hidden, including reconnects that were paused.
+        if (!isManualCloseRef.current && !socketAlive && isOnlineRef.current) {
           reconnectAttemptsRef.current = 0;
           connect();
         }
       }
     };
 
+    const handleNativeResume = () => {
+      isVisibleRef.current = true;
+      const socket = wsRef.current;
+      const socketAlive =
+        socket &&
+        (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING);
+      if (!isManualCloseRef.current && !socketAlive && isOnlineRef.current) {
+        reconnectAttemptsRef.current = 0;
+        connect();
+      }
+    };
+
     document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
+    window.addEventListener(NATIVE_RESUME_EVENT, handleNativeResume);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener(NATIVE_RESUME_EVENT, handleNativeResume);
+    };
   }, [pauseOnHidden, connect, connectionState]);
 
   // Initial connection

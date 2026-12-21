@@ -12,6 +12,20 @@ dist
 dist-ssr
 *.local
 
+# Android / Capacitor secrets and local machine files
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/captures/
+android/keystore.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+google-services.json
+GoogleService-Info.plist
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

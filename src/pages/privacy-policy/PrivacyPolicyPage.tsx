@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
           <p>
             Boojum Games operates the website at{" "}
             <strong style={{ color: "#71bbe9" }}>boojumgames.com</strong> (the
-            "Site"). When this policy refers to "we", "us", or "our" it means Boojum
+            "Site") and the Boojum Android app. When this policy refers to "we", "us", or "our" it means Boojum
             Games.
           </p>
           <p>
@@ -59,7 +59,7 @@ export default function PrivacyPolicyPage() {
           <SubHeading>Technical / session data</SubHeading>
           <p>
             We store a session cookie after login (essential, no consent required)
-            and a JWT token in your browser to keep you signed in securely.
+            and a JWT token in your browser or Android app storage to keep you signed in securely.
           </p>
 
           <SubHeading>Analytics data (with your consent only)</SubHeading>
@@ -197,7 +197,9 @@ export default function PrivacyPolicyPage() {
             </li>
           </ul>
           <p>
-            To exercise any of these rights, email{" "}
+            You can delete your account in Dashboard → Account Details. You can also
+            report player-generated chat, forum posts, and other content from the
+            relevant screen. To exercise any of these rights, email{" "}
             <a href="mailto:privacy@boojumgames.com" style={linkStyle}>
               privacy@boojumgames.com
             </a>

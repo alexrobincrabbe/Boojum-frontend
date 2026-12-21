@@ -1,6 +1,8 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { appendSessionTraceEvent } from "../../../utils/botTraceStore";
 import { normalizeTracePayload } from "../../../utils/botTraceTypes";
+import { getWsBaseUrl } from "../../../config/endpoints";
+import { NATIVE_RESUME_EVENT } from "../../../native/capacitorApp";
 
 interface ChatWebSocketMessage {
   event_type: string;
@@ -120,14 +122,7 @@ export function useChatWebSocket({
 
     if (isGuest && !guestName) return ""; // wait for guestName
 
-    const apiBaseUrl =
-      import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
-    const djangoBaseUrl = apiBaseUrl.replace("/api", "");
-    // Convert VITE_WS_BASE_URL from https:// to wss:// if set, otherwise use fallback
-    const wsBaseUrlEnv = import.meta.env.VITE_WS_BASE_URL;
-    const wsBaseUrl = wsBaseUrlEnv
-      ? wsBaseUrlEnv.replace(/^http:/, "ws:").replace(/^https:/, "wss:")
-      : djangoBaseUrl.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
+    const wsBaseUrl = getWsBaseUrl();
 
     const base = `${wsBaseUrl}/ws/chat/${roomId}/${guestParam}/`;
     const url = new URL(base);
@@ -296,11 +291,26 @@ export function useChatWebSocket({
       }
     };
 
+    const handleNativeResume = () => {
+      const existing = wsRef.current;
+      const socketAlive =
+        existing &&
+        (existing.readyState === WebSocket.OPEN ||
+          existing.readyState === WebSocket.CONNECTING);
+      if (!isManualCloseRef.current && !socketAlive) {
+        reconnectAttemptsRef.current = 0;
+        setConnectionState("reconnecting");
+        connect();
+      }
+    };
+
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
+    window.addEventListener(NATIVE_RESUME_EVENT, handleNativeResume);
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
+      window.removeEventListener(NATIVE_RESUME_EVENT, handleNativeResume);
     };
   }, [connectionState, connect]);
 

@@ -11,6 +11,7 @@ import { toast } from 'react-toastify';
 import { Loading } from '../../components/Loading';
 import { useGameRecording } from '../../hooks/useGameRecording';
 import type { OutboundMessage, GameState } from '../../ws/protocol';
+import { getWsBaseUrl } from '../../config/endpoints';
 import '../game-room/GameRoom.css';
 
 interface MatchInfo {
@@ -83,13 +84,7 @@ export default function TeamTournamentGameRoom() {
   // Custom WebSocket URL for team tournament matches
   const wsUrl = useMemo(() => {
     if (!matchId || !matchInfo || !matchInfo.player_position) return '';
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-    const djangoBaseUrl = apiBaseUrl.replace('/api', '');
-    // Convert VITE_WS_BASE_URL from https:// to wss:// if set, otherwise use fallback
-    const wsBaseUrlEnv = import.meta.env.VITE_WS_BASE_URL;
-    const wsBaseUrl = wsBaseUrlEnv
-      ? wsBaseUrlEnv.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:')
-      : djangoBaseUrl.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:');
+    const wsBaseUrl = getWsBaseUrl();
     return `${wsBaseUrl}/ws/team-tournament/play/${matchId}/${matchInfo.player_position}/`;
   }, [matchId, matchInfo]);
 

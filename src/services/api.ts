@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getApiBaseUrl } from '../config/endpoints';
 
 // Type for push subscription JSON
 interface PushSubscriptionJSON {
@@ -10,7 +11,7 @@ interface PushSubscriptionJSON {
   };
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+const API_BASE_URL = getApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -142,6 +143,11 @@ export const authAPI = {
   googleLogin: async (accessToken: string) => {
     const response = await api.post('/google/login/', { access_token: accessToken });
     return response.data;
+  },
+
+  googleExchangeCode: async (payload: { code: string; code_verifier: string; redirect_uri: string }) => {
+    const response = await api.post('/google/exchange-code/', payload);
+    return response.data as { access_token: string };
   },
 
   googleCompleteRegistration: async (username: string, email: string, googleId: string, accessToken: string) => {
@@ -969,6 +975,27 @@ export const adminAPI = {
   },
   deleteDailyBot: async (botId: number) => {
     const response = await api.delete(`/admin/daily-bots/${botId}/`);
+    return response.data;
+  },
+};
+
+export const moderationAPI = {
+  reportContent: async (payload: {
+    content_type: string;
+    content_id?: string;
+    reported_username?: string;
+    reason: string;
+    details?: string;
+    snippet?: string;
+  }) => {
+    const response = await api.post('/moderation/report/', payload);
+    return response.data;
+  },
+};
+
+export const accountAPI = {
+  deleteAccount: async (payload: { password?: string; confirm: string }) => {
+    const response = await api.post('/account/delete/', payload);
     return response.data;
   },
 };

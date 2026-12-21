@@ -2,6 +2,7 @@
  * Dictionary utility functions for fetching word definitions
  * Uses custom dictionary API only
  */
+import { getDjangoBaseUrl } from '../config/endpoints';
 
 // Get CSRF token from cookies (for Django)
 function getCSRFToken(): string | null {
@@ -30,10 +31,7 @@ async function fetchCustomDictionaryDefinition(word: string, language: string = 
     
     // Get Django base URL - construct it properly from VITE_API_BASE_URL
     // VITE_API_BASE_URL should be like: https://api.boojumgames.com/api
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-    // Remove trailing /api if present to get the base domain
-    // Use regex to match /api only at the end of the string
-    const djangoBaseUrl = apiBaseUrl.replace(/\/api\/?$/, '') || 'http://localhost:8000';
+    const djangoBaseUrl = getDjangoBaseUrl();
     
     const csrfToken = getCSRFToken();
     

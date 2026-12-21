@@ -8,6 +8,7 @@ import { WordLists } from '../game-room/components/WordLists';
 import { toast } from 'react-toastify';
 import { lobbyAPI } from '../../services/api';
 import { notifyBoardScoresUpdated } from '../../utils/boardAlerts';
+import { getWsBaseUrl } from '../../config/endpoints';
 import '../game-room/GameRoom.css';
 import './UniqueBoardPage.css';
 
@@ -48,12 +49,7 @@ export default function UniqueBoardGameRoom() {
 
   const wsUrl = useMemo(() => {
     if (!uniqueBoardId) return '';
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-    const djangoBaseUrl = apiBaseUrl.replace('/api', '');
-    const wsBaseUrlEnv = import.meta.env.VITE_WS_BASE_URL;
-    const wsBaseUrl = wsBaseUrlEnv
-      ? wsBaseUrlEnv.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:')
-      : djangoBaseUrl.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:');
+    const wsBaseUrl = getWsBaseUrl();
     return `${wsBaseUrl}/ws/uniqueboard/play/${uniqueBoardId}/`;
   }, [uniqueBoardId]);
 

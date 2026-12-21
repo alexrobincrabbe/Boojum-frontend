@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { filterProfanity, getProfanityFilterSetting } from '../../../utils/profanityFilter';
+import { isUserBlocked } from '../../../utils/moderation';
+import { ReportContentButton } from '../../../components/ReportContentButton';
 import './Chat.css';
 
 interface ChatMessage {
@@ -170,6 +172,10 @@ export function Chat({ messages, connectionState, onSendMessage, onReconnect, sh
             );
           }
 
+          if (msg.user && isUserBlocked(msg.user)) {
+            return null;
+          }
+
           // Regular chat message
           const isGuest = !msg.profileUrl;
           const userStyle = isGuest
@@ -228,6 +234,13 @@ export function Chat({ messages, connectionState, onSendMessage, onReconnect, sh
                 </span>
               )}
               {showTrace && msg.traceId ? <TraceLink traceId={msg.traceId} /> : null}
+              {!isGuest && !msg.isBot ? (
+                <ReportContentButton
+                  contentType="chat"
+                  reportedUsername={msg.user}
+                  snippet={msg.message}
+                />
+              ) : null}
             </div>
           );
         })}

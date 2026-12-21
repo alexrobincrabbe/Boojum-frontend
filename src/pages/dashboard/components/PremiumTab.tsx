@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { premiumAPI } from '../../../services/api';
+import { isNativeApp } from '../../../config/endpoints';
 import './PremiumTab.css';
 
 const PREMIUM_AMOUNTS_PENCE = [499, 799, 999];
@@ -290,10 +291,23 @@ const PremiumTab = () => {
     return 'Update monthly amount';
   };
 
+  const nativeApp = isNativeApp();
+
   return (
     <div className="premium-tab">
       <div className="premium-content">
         <h2 className="premium-title">Premium & Support</h2>
+        {nativeApp ? (
+          <p className="premium-note">
+            Premium purchases and contributions are completed on the Boojum website.
+            Existing Premium access on your account still works in the Android app.
+            Open{' '}
+            <a href="https://www.boojumgames.com/dashboard?tab=premium" target="_blank" rel="noopener noreferrer">
+              boojumgames.com
+            </a>{' '}
+            to manage billing.
+          </p>
+        ) : null}
 
         <div className="premium-section">
           <h3 className="section-title">Premium Subscription</h3>
@@ -317,6 +331,8 @@ const PremiumTab = () => {
                 Premium starts at £4.99 per month, including VAT. You can choose to pay more if you want to support the game.
                 Paying above the minimum does not unlock additional premium features.
               </p>
+              {!nativeApp ? (
+              <>
               <div className="donation-amounts">
                 {PREMIUM_AMOUNTS_PENCE.map((amount) => (
                   <button
@@ -352,6 +368,8 @@ const PremiumTab = () => {
               >
                 {premiumButtonLabel()}
               </button>
+              </>
+              ) : null}
             </div>
           )}
 
@@ -396,7 +414,7 @@ const PremiumTab = () => {
                 </div>
               )}
 
-              {hasStripeSubscription && (
+              {hasStripeSubscription && !nativeApp && (
                 <div className="change-amount">
                   <p className="premium-note">
                     You can change your monthly amount here. Paying above £4.99 does not unlock additional premium features.
@@ -457,6 +475,7 @@ const PremiumTab = () => {
             and it does not grant premium membership.
           </p>
 
+          {!nativeApp ? (
           <div className="donation-options">
             <div className="donation-amounts">
               {CONTRIBUTION_AMOUNTS_PENCE.map((amount) => (
@@ -498,6 +517,7 @@ const PremiumTab = () => {
                 : `Support Boojum · ${formatGbp(selectedContributionPence() || contributionAmountPence)} once`}
             </button>
           </div>
+          ) : null}
         </div>
 
         {error && (

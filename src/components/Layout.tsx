@@ -10,6 +10,8 @@ import {
   type PointsPayload,
 } from '../utils/pointsToasts';
 import { playSound } from '../utils/sounds';
+import { ReportContentButton } from './ReportContentButton';
+import { isUserBlocked } from '../utils/moderation';
 import { X, Bell, Pin, PinOff, Grid3x3, Lightbulb, Palette, Trophy, CalendarDays, Clock, Star, Fingerprint } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Joyride from 'react-joyride';
@@ -1693,6 +1695,10 @@ const Layout = ({ children }: LayoutProps) => {
                   </div>
                 );
               }
+
+              if (msg.user && isUserBlocked(msg.user)) {
+                return null;
+              }
               
               // Regular chat messages
               return (
@@ -1705,6 +1711,13 @@ const Layout = ({ children }: LayoutProps) => {
                   />
                   <span className="sidebar-chat-content">{msg.content}</span>
                   <span className="sidebar-chat-timestamp">{msg.timestamp}</span>
+                  {msg.user ? (
+                    <ReportContentButton
+                      contentType="chat"
+                      reportedUsername={msg.user}
+                      snippet={msg.content}
+                    />
+                  ) : null}
                 </div>
               );
             })}

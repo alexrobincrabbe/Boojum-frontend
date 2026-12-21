@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import { useGameSocket } from '../../../ws/useGameSocket';
 import type { InboundMessage, GameState, OutboundMessage } from '../../../ws/protocol';
 import { showPointsToasts } from '../../../utils/pointsToasts';
+import { getWsBaseUrl } from '../../../config/endpoints';
 
 interface TimerState {
     displayTime: number | null;
@@ -110,13 +111,7 @@ export function useGameWebSocket({
         if (isGuest && !guestName) return ""; // wait until guestName is ready
 
         // build base url exactly like you already do
-        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
-        const djangoBaseUrl = apiBaseUrl.replace("/api", "");
-        // Convert VITE_WS_BASE_URL from https:// to wss:// if set, otherwise use fallback
-        const wsBaseUrlEnv = import.meta.env.VITE_WS_BASE_URL;
-        const wsBaseUrl = wsBaseUrlEnv
-            ? wsBaseUrlEnv.replace(/^http:/, "ws:").replace(/^https:/, "wss:")
-            : djangoBaseUrl.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
+        const wsBaseUrl = getWsBaseUrl();
 
         // Build URL with guest_id query parameter if available
         const baseUrl = `${wsBaseUrl}/ws/game/${roomId}/${guestParam}/`;

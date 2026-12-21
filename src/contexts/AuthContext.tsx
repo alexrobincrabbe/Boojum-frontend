@@ -1,5 +1,8 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { authAPI } from '../services/api';
+import { isNativeApp } from '../config/endpoints';
+import { startNativeGoogleSignIn } from '../native/googleAuth';
+import { NATIVE_GOOGLE_RESULT_EVENT } from '../native/capacitorApp';
 
 interface User {
   id: number;
@@ -105,7 +108,50 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return response;
   };
 
+  const finishGoogleLogin = async (
+    accessToken: string,
+    resolve: (value: GoogleRegistrationData | void) => void,
+    reject: (error: unknown) => void,
+  ) => {
+    try {
+      const loginResponse = await authAPI.googleLogin(accessToken);
+
+      if (loginResponse.username_required) {
+        resolve(loginResponse as GoogleRegistrationData);
+        return;
+      }
+
+      localStorage.setItem('access_token', loginResponse.access);
+      localStorage.setItem('refresh_token', loginResponse.refresh);
+      localStorage.setItem('user', JSON.stringify(loginResponse.user));
+      setUser(loginResponse.user);
+      resolve();
+    } catch (error) {
+      reject(error);
+    }
+  };
+
   const loginWithGoogle = async (): Promise<GoogleRegistrationData | void> => {
+    if (isNativeApp()) {
+      return new Promise<GoogleRegistrationData | void>((resolve, reject) => {
+        const handleResult = (event: Event) => {
+          window.removeEventListener(NATIVE_GOOGLE_RESULT_EVENT, handleResult);
+          const detail = (event as CustomEvent<{ accessToken?: string; error?: string }>).detail;
+          if (detail?.error || !detail?.accessToken) {
+            reject(new Error(detail?.error || 'Google login failed'));
+            return;
+          }
+          void finishGoogleLogin(detail.accessToken, resolve, reject);
+        };
+
+        window.addEventListener(NATIVE_GOOGLE_RESULT_EVENT, handleResult);
+        startNativeGoogleSignIn().catch((error) => {
+          window.removeEventListener(NATIVE_GOOGLE_RESULT_EVENT, handleResult);
+          reject(error);
+        });
+      });
+    }
+
     // Load Google Identity Services script
     return new Promise<GoogleRegistrationData | void>((resolve, reject) => {
       // Check if script is already loaded
@@ -163,21 +209,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
               return;
             }
             
-            const loginResponse = await authAPI.googleLogin(response.access_token);
-            
-            // Check if username is required
-            if (loginResponse.username_required) {
-              // Return registration data so caller can show username selection
-              resolve(loginResponse as GoogleRegistrationData);
-              return;
-            }
-            
-            // User already exists, complete login
-            localStorage.setItem('access_token', loginResponse.access);
-            localStorage.setItem('refresh_token', loginResponse.refresh);
-            localStorage.setItem('user', JSON.stringify(loginResponse.user));
-            setUser(loginResponse.user);
-            resolve();
+            await finishGoogleLogin(response.access_token, resolve, reject);
           } catch (error) {
             reject(error);
           }
