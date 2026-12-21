@@ -37,7 +37,7 @@ const DashboardPage = () => {
     { id: 'account' as TabType, label: 'Account Details', guest: false, superuser: false },
     { id: 'chat' as TabType, label: 'Chat Settings', guest: false, superuser: false },
     { id: 'playmates' as TabType, label: 'Buddies', guest: false, superuser: false },
-    { id: 'premium' as TabType, label: 'Premium', guest: false, superuser: false },
+    { id: 'premium' as TabType, label: 'Premium', guest: false, superuser: true },
   ];
 
   const tabs = isAuthenticated 
@@ -80,6 +80,12 @@ const DashboardPage = () => {
     loadBundle();
     refreshUserInfo();
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (activeTab === 'premium' && currentUser && currentUser.is_superuser !== true) {
+      setActiveTab('game');
+    }
+  }, [activeTab, currentUser]);
 
   const handleTabChange = (tabId: TabType) => {
     if (tabId !== activeTab) {
@@ -124,7 +130,7 @@ const DashboardPage = () => {
             {isAuthenticated && activeTab === 'playmates' && (
               <PlaymatesTab bundle={bundle?.playmates} />
             )}
-            {isAuthenticated && activeTab === 'premium' && (
+            {isAuthenticated && isSuperuser && activeTab === 'premium' && (
               <PremiumTab />
             )}
           </>
