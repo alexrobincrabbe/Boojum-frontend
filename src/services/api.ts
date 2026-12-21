@@ -334,12 +334,12 @@ export const premiumAPI = {
     const response = await api.get('/premium/status/');
     return response.data;
   },
-  createSubscriptionCheckout: async () => {
-    const response = await api.post('/premium/subscribe/');
+  createSubscriptionCheckout: async (amountPence: number) => {
+    const response = await api.post('/premium/subscribe/', { amount_pence: amountPence });
     return response.data;
   },
-  createDonationCheckout: async (amount: number) => {
-    const response = await api.post('/premium/donate/', { amount });
+  createDonationCheckout: async (amountPence: number) => {
+    const response = await api.post('/premium/donate/', { amount_pence: amountPence });
     return response.data;
   },
   createCustomerPortal: async () => {

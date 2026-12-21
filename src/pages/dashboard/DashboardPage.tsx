@@ -37,7 +37,7 @@ const DashboardPage = () => {
     { id: 'account' as TabType, label: 'Account Details', guest: false, superuser: false },
     { id: 'chat' as TabType, label: 'Chat Settings', guest: false, superuser: false },
     { id: 'playmates' as TabType, label: 'Buddies', guest: false, superuser: false },
-    { id: 'premium' as TabType, label: 'Premium', guest: false, superuser: true },
+    { id: 'premium' as TabType, label: 'Premium', guest: false, superuser: false },
   ];
 
   const tabs = isAuthenticated 
@@ -124,7 +124,7 @@ const DashboardPage = () => {
             {isAuthenticated && activeTab === 'playmates' && (
               <PlaymatesTab bundle={bundle?.playmates} />
             )}
-            {isAuthenticated && isSuperuser && activeTab === 'premium' && (
+            {isAuthenticated && activeTab === 'premium' && (
               <PremiumTab />
             )}
           </>

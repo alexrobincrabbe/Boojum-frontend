@@ -64,6 +64,12 @@
   margin-top: 20px;
 }
 
+.premium-note {
+  color: #ccc;
+  line-height: 1.6;
+  margin: 0 0 20px 0;
+}
+
 .benefits-title {
   font-size: 1.1rem;
   color: #71bbe9;
@@ -154,6 +160,7 @@
 .subscribe-button {
   background: linear-gradient(135deg, #71bbe9 0%, #4a90e2 100%);
   color: white;
+  width: 100%;
 }
 
 .subscribe-button:hover:not(:disabled) {
