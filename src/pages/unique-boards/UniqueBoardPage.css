@@ -1,0 +1,33 @@
+@import '../daily-boards/DailyBoardPage.css';
+
+.unique-board-pending-banner,
+.unique-board-status-banner {
+  margin: 16px 0 24px;
+  padding: 14px 16px;
+  border: 2px solid var(--color-green, #33c15b);
+  border-radius: 12px;
+  color: var(--color-green, #33c15b);
+  background: rgba(51, 193, 91, 0.08);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.unique-board-closed-banner {
+  margin: 16px 0 24px;
+  padding: 14px 16px;
+  border: 2px solid var(--color-yellow);
+  border-radius: 12px;
+  color: var(--color-yellow);
+  background: rgba(245, 206, 69, 0.08);
+  text-align: center;
+}
+
+.unique-found-words {
+  margin-top: 24px;
+}
+
+.unique-found-words h2 {
+  color: var(--color-yellow);
+  text-shadow: var(--glow-yellow-text);
+  text-align: center;
+}

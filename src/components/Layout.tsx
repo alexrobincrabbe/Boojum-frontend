@@ -10,7 +10,7 @@ import {
   type PointsPayload,
 } from '../utils/pointsToasts';
 import { playSound } from '../utils/sounds';
-import { X, Bell, Pin, PinOff, Grid3x3, Lightbulb, Palette, Trophy, CalendarDays, Clock, Star } from 'lucide-react';
+import { X, Bell, Pin, PinOff, Grid3x3, Lightbulb, Palette, Trophy, CalendarDays, Clock, Star, Fingerprint } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Joyride from 'react-joyride';
 
@@ -235,7 +235,7 @@ const Layout = ({ children }: LayoutProps) => {
     user?.username ?? null,
   );
   const { soloTournamentActive } = useTournamentRegistrationAlerts();
-  const { dailyNeedsPlay, timelessNeedsPlay } = useBoardSubmissionAlerts();
+  const { dailyNeedsPlay, uniqueNeedsPlay, timelessNeedsPlay } = useBoardSubmissionAlerts();
   const { run, setRun } = useOnboarding();
   const [stepIndex, setStepIndex] = useState(0);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
@@ -276,6 +276,8 @@ const Layout = ({ children }: LayoutProps) => {
   const rightSidebarRef = useRef<HTMLElement>(null);
   const [hasNewChatMessages, setHasNewChatMessages] = useState(false);
   const rightSidebarOpenRef = useRef<boolean>(false);
+  const chatLoadedRef = useRef(false);
+  const chatLoadInFlightRef = useRef(false);
 
   // Helper functions for last read time
   const getLastReadTime = (): number | null => {
@@ -417,10 +419,23 @@ const Layout = ({ children }: LayoutProps) => {
 
   // Load chat messages and poll continuously
   useEffect(() => {
+    let cancelled = false;
+
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
     const loadChatMessages = async (isInitialLoad = false) => {
+      if (chatLoadInFlightRef.current) {
+        return chatLoadedRef.current;
+      }
+      chatLoadInFlightRef.current = true;
       try {
         const data = await lobbyAPI.getChatMessages();
-        setChatMessages(data.messages || []);
+        if (cancelled) {
+          return false;
+        }
+        const messages = data.messages || [];
+        chatLoadedRef.current = true;
+        setChatMessages(messages);
         
         // Always check for new messages, but only update last read time if sidebar is open
         // Use ref to get current value (not closure value)
@@ -433,9 +448,9 @@ const Layout = ({ children }: LayoutProps) => {
           const lastRead = getLastReadTime();
           if (!lastRead) {
             // No last read time stored yet, set initial baseline
-            if (isInitialLoad && data.messages && data.messages.length > 0) {
+            if (isInitialLoad && messages.length > 0) {
               // Set baseline to the latest message's timestamp (messages are reversed for display, so newest is at the end)
-              const latestMessage = data.messages[data.messages.length - 1];
+              const latestMessage = messages[messages.length - 1];
               const timestampStr = latestMessage.timestamp_iso;
               if (timestampStr) {
                 const messageTime = new Date(timestampStr).getTime();
@@ -453,9 +468,9 @@ const Layout = ({ children }: LayoutProps) => {
               setLastReadTime(Date.now());
             }
             setHasNewChatMessages(false);
-          } else if (data.messages && data.messages.length > 0) {
+          } else if (messages.length > 0) {
             // Messages are reversed for display (oldest first), so the newest is at the end
-            const latestMessage = data.messages[data.messages.length - 1];
+            const latestMessage = messages[messages.length - 1];
             // Prefer timestamp_iso if available, otherwise skip if only human-readable timestamp exists
             const timestampStr = latestMessage.timestamp_iso;
             if (timestampStr) {
@@ -477,17 +492,39 @@ const Layout = ({ children }: LayoutProps) => {
             setHasNewChatMessages(false);
           }
         }
+        return true;
       } catch (error: any) {
         console.error('Error loading chat messages:', error);
+        return false;
+      } finally {
+        chatLoadInFlightRef.current = false;
+      }
+    };
+
+    const loadChatMessagesWithRetry = async (isInitialLoad = false) => {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        if (cancelled) {
+          return;
+        }
+        const loaded = await loadChatMessages(isInitialLoad);
+        if (loaded) {
+          return;
+        }
+        await wait(500 * (attempt + 1));
       }
     };
 
     // Initial load
-    loadChatMessages(true);
+    loadChatMessagesWithRetry(true);
 
     // Poll for new messages every 5 seconds - always poll regardless of sidebar state
     chatPollingIntervalRef.current = setInterval(async () => {
       try {
+        // If the first load failed, keep retrying until messages arrive.
+        if (!chatLoadedRef.current) {
+          await loadChatMessages(true);
+          return;
+        }
         const timestampData = await lobbyAPI.getLastMessageTimestamp();
         if (timestampData.new_message === 'yes') {
           // Load messages and check for new ones
@@ -502,6 +539,7 @@ const Layout = ({ children }: LayoutProps) => {
     }, 5000);
 
     return () => {
+      cancelled = true;
       if (chatPollingIntervalRef.current) {
         clearInterval(chatPollingIntervalRef.current);
       }
@@ -510,9 +548,16 @@ const Layout = ({ children }: LayoutProps) => {
 
   // Load activities feed
   useEffect(() => {
+    let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let activitiesLoaded = false;
+
     const loadActivities = async () => {
       try {
         const data = await lobbyAPI.getActivitiesFeed();
+        if (cancelled) {
+          return false;
+        }
         const normalize = (html: string) =>
           html
             .replace(/\/minigames\?show_doodles=(true|1)/gi, '/doodledum')
@@ -521,15 +566,39 @@ const Layout = ({ children }: LayoutProps) => {
           ...a,
           description: normalize(a.description || ''),
         }));
+        activitiesLoaded = true;
         setActivities(normalized);
+        return true;
       } catch (error: any) {
         console.error('Error loading activities:', error);
+        return false;
       }
     };
 
-    loadActivities();
-    const interval = setInterval(loadActivities, 600000); // Every 10 minutes
-    return () => clearInterval(interval);
+    const scheduleNextLoad = (delayMs: number) => {
+      retryTimer = setTimeout(async () => {
+        const loaded = await loadActivities();
+        if (cancelled) {
+          return;
+        }
+        scheduleNextLoad(loaded || activitiesLoaded ? 600000 : 5000);
+      }, delayMs);
+    };
+
+    (async () => {
+      const loaded = await loadActivities();
+      if (cancelled) {
+        return;
+      }
+      scheduleNextLoad(loaded ? 600000 : 2000);
+    })();
+
+    return () => {
+      cancelled = true;
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+      }
+    };
   }, []);
 
   // Load users online
@@ -1009,6 +1078,18 @@ const Layout = ({ children }: LayoutProps) => {
     </Link>
   );
 
+  const renderUniqueShortcut = () => (
+    <Link
+      to="/unique-boards"
+      className={`topbar-shortcut topbar-shortcut--unique-board${uniqueNeedsPlay ? ' topbar-shortcut--active' : ''}`}
+      aria-label={uniqueNeedsPlay ? "Today's unique board — play now" : 'Unique Board'}
+    >
+      <Fingerprint size={20} />
+      <span className="topbar-shortcut-label">Unique</span>
+      {uniqueNeedsPlay && <span className="topbar-shortcut-badge" />}
+    </Link>
+  );
+
   const renderTimelessShortcut = () => (
     <Link
       to="/timeless-boards"
@@ -1083,12 +1164,11 @@ const Layout = ({ children }: LayoutProps) => {
   const renderMobileShortcuts = () => (
     <>
       {renderDailyShortcut()}
+      {renderUniqueShortcut()}
       {renderTimelessShortcut()}
       {renderBoojumbleShortcut()}
       {renderCluejumShortcut()}
       {renderDoodleShortcut()}
-      {renderTournamentShortcut()}
-      {renderPointsShortcut()}
     </>
   );
 
@@ -1112,10 +1192,15 @@ const Layout = ({ children }: LayoutProps) => {
           <div className="topbar-shortcuts-group topbar-shortcuts-group--desktop">
             <div className="topbar-shortcut-group">
               {renderDailyShortcut()}
+              {renderUniqueShortcut()}
               {renderTimelessShortcut()}
               {renderBoojumbleShortcut()}
               {renderCluejumShortcut()}
             </div>
+          </div>
+          <div className="topbar-shortcuts-group topbar-shortcuts-group--mobile">
+            {renderTournamentShortcut()}
+            {renderPointsShortcut()}
           </div>
         </div>
         <div className="top-bar-center topbar-shortcuts-group--desktop">
@@ -1392,6 +1477,21 @@ const Layout = ({ children }: LayoutProps) => {
               ) : (
                 <span className="nav-link nav-link-premium-disabled" aria-disabled="true">
                   {leftSidebarOpen && <span>Daily Board Archive</span>}
+                </span>
+              )}
+              {user?.is_premium ? (
+                <Link
+                  to="/unique-boards/archive"
+                  className={`nav-link ${location.pathname.startsWith('/unique-boards/archive') ? 'active' : ''}`}
+                  onClick={() => {
+                    if (!isDesktop && !leftSidebarPinned) setLeftSidebarOpen(false);
+                  }}
+                >
+                  {leftSidebarOpen && <span>Unique Board Archive</span>}
+                </Link>
+              ) : (
+                <span className="nav-link nav-link-premium-disabled" aria-disabled="true">
+                  {leftSidebarOpen && <span>Unique Board Archive</span>}
                 </span>
               )}
               {user?.is_premium ? (
@@ -1680,7 +1780,7 @@ const Layout = ({ children }: LayoutProps) => {
         />
       )}
 
-      {/* Mobile bottom bar — board + daily shortcuts (no team/poll on mobile) */}
+      {/* Mobile bottom bar — board and minigame shortcuts */}
       <nav className="mobile-bottom-bar" aria-label="Quick links">
         <div className="mobile-bottom-bar-inner">
           {renderMobileShortcuts()}

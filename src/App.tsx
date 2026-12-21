@@ -15,7 +15,7 @@ import { useRouteActivityTracking } from "./hooks/useRouteActivityTracking";
 import { ProfilePicture } from "./components/ProfilePicture";
 import { authAPI } from "./services/api";
 import { useState, useEffect } from "react";
-import { Users, Grid3x3, Lightbulb, CalendarDays, Clock, Palette, Trophy, Play } from "lucide-react";
+import { Users, Grid3x3, Lightbulb, CalendarDays, Clock, Palette, Trophy, Play, Fingerprint } from "lucide-react";
 import LoginPage from "./pages/login/LoginPage";
 import RegisterPage from "./pages/register/RegisterPage";
 import GoogleUsernamePageWrapper from "./pages/google-username/GoogleUsernamePageWrapper";
@@ -31,6 +31,10 @@ import DailyBoardPage from "./pages/daily-boards/DailyBoardPage";
 import DailyBoardGameRoom from "./pages/daily-boards/DailyBoardGameRoom";
 import DailyBoardsArchivePage from "./pages/daily-boards/DailyBoardsArchivePage";
 import DailyBoardArchiveDetailPage from "./pages/daily-boards/DailyBoardArchiveDetailPage";
+import UniqueBoardPage from "./pages/unique-boards/UniqueBoardPage";
+import UniqueBoardGameRoom from "./pages/unique-boards/UniqueBoardGameRoom";
+import UniqueBoardsArchivePage from "./pages/unique-boards/UniqueBoardsArchivePage";
+import UniqueBoardArchiveDetailPage from "./pages/unique-boards/UniqueBoardArchiveDetailPage";
 import TimelessBoardPage from "./pages/timeless-boards/TimelessBoardPage";
 import TimelessBoardGameRoom from "./pages/timeless-boards/TimelessBoardGameRoom";
 import TimelessBoardsArchivePage from "./pages/timeless-boards/TimelessBoardsArchivePage";
@@ -203,6 +207,19 @@ const HomePage = () => {
                 </div>
               </Link>
 
+              <Link to="/unique-boards" className="home-page-feature-card home-page-feature-card--pink">
+                <div className="home-page-feature-icon">
+                  <Fingerprint size={26} />
+                </div>
+                <div className="home-page-feature-body">
+                  <h3 className="home-page-feature-title">Unique Board</h3>
+                  <p className="home-page-feature-desc">
+                    A daily board where only words nobody else found score points. Results appear after 24 hours.
+                  </p>
+                  <span className="home-page-feature-login">Log in to play and save your words →</span>
+                </div>
+              </Link>
+
               <Link to="/timeless-boards" className="home-page-feature-card home-page-feature-card--pink">
                 <div className="home-page-feature-icon">
                   <Clock size={26} />
@@ -327,6 +344,16 @@ function App() {
               <Route
                 path="/daily-boards/archive/:boardId"
                 element={<DailyBoardArchiveDetailPage />}
+              />
+              <Route path="/unique-boards" element={<UniqueBoardPage />} />
+              <Route
+                path="/unique-boards/play/:uniqueBoardId"
+                element={<UniqueBoardGameRoom />}
+              />
+              <Route path="/unique-boards/archive" element={<UniqueBoardsArchivePage />} />
+              <Route
+                path="/unique-boards/archive/:boardId"
+                element={<UniqueBoardArchiveDetailPage />}
               />
               <Route path="/timeless-boards" element={<TimelessBoardPage />} />
               <Route

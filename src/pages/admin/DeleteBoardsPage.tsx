@@ -7,7 +7,7 @@ import './DeleteBoardsPage.css';
 
 interface Board {
   id: number;
-  type: 'gameboard' | 'daily' | 'timeless';
+  type: 'gameboard' | 'daily' | 'unique' | 'timeless';
   title: string;
   created_date: string | null;
   date?: string | null;
@@ -28,7 +28,7 @@ const DeleteBoardsPage = () => {
   const [isDeleting, setIsDeleting] = useState<{ [key: number]: boolean }>({});
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [boardType, setBoardType] = useState<'all' | 'gameboard' | 'daily' | 'timeless'>('all');
+  const [boardType, setBoardType] = useState<'all' | 'gameboard' | 'daily' | 'unique' | 'timeless'>('all');
 
   useEffect(() => {
     if (user?.is_superuser) {
@@ -60,6 +60,8 @@ const DeleteBoardsPage = () => {
         await adminAPI.deleteGameboard(board.id);
       } else if (board.type === 'daily') {
         await adminAPI.deleteDailyBoard(board.id);
+      } else if (board.type === 'unique') {
+        await adminAPI.deleteUniqueBoard(board.id);
       } else if (board.type === 'timeless') {
         await adminAPI.deleteTimelessBoard(board.id);
       }
@@ -88,6 +90,8 @@ const DeleteBoardsPage = () => {
         return 'Gameboard';
       case 'daily':
         return 'Daily Board';
+      case 'unique':
+        return 'Unique Board';
       case 'timeless':
         return 'Timeless Board';
       default:
@@ -126,13 +130,14 @@ const DeleteBoardsPage = () => {
           <select
             value={boardType}
             onChange={(e) => {
-              setBoardType(e.target.value as 'all' | 'gameboard' | 'daily' | 'timeless');
+              setBoardType(e.target.value as 'all' | 'gameboard' | 'daily' | 'unique' | 'timeless');
               setPage(1);
             }}
           >
             <option value="all">All Boards</option>
             <option value="gameboard">Gameboards</option>
             <option value="daily">Daily Boards</option>
+            <option value="unique">Unique Boards</option>
             <option value="timeless">Timeless Boards</option>
           </select>
         </div>

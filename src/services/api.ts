@@ -37,26 +37,49 @@ api.interceptors.request.use(
   }
 );
 
+// Share one in-flight refresh so parallel 401s do not stampede /token/refresh/.
+let refreshAccessTokenPromise: Promise<string> | null = null;
+
+const refreshAccessToken = (): Promise<string> => {
+  if (!refreshAccessTokenPromise) {
+    refreshAccessTokenPromise = (async () => {
+      const refreshToken = localStorage.getItem('refresh_token');
+      if (!refreshToken) {
+        throw new Error('No refresh token');
+      }
+
+      const response = await axios.post(`${API_BASE_URL}/token/refresh/`, {
+        refresh: refreshToken,
+      });
+
+      const { access, refresh } = response.data;
+      localStorage.setItem('access_token', access);
+      if (refresh) {
+        localStorage.setItem('refresh_token', refresh);
+      }
+      return access as string;
+    })().finally(() => {
+      refreshAccessTokenPromise = null;
+    });
+  }
+
+  return refreshAccessTokenPromise;
+};
+
 // Handle token refresh on 401 errors
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
         const refreshToken = localStorage.getItem('refresh_token');
         if (refreshToken) {
-          const response = await axios.post(`${API_BASE_URL}/token/refresh/`, {
-            refresh: refreshToken,
-          });
-
-          const { access } = response.data;
-          localStorage.setItem('access_token', access);
+          const access = await refreshAccessToken();
           originalRequest.headers.Authorization = `Bearer ${access}`;
-
           return api(originalRequest);
         }
       } catch (refreshError) {
@@ -453,6 +476,20 @@ export const lobbyAPI = {
     const response = await api.get(`/daily-boards/archive/${boardId}/`);
     return response.data;
   },
+  getUniqueBoards: async () => {
+    const response = await api.get('/unique-boards/');
+    return response.data;
+  },
+  getUniqueBoardsArchive: async (page: number = 1, perPage: number = 20) => {
+    const response = await api.get('/unique-boards/archive/', {
+      params: { page, per_page: perPage },
+    });
+    return response.data;
+  },
+  getUniqueBoardArchiveDetail: async (boardId: number) => {
+    const response = await api.get(`/unique-boards/archive/${boardId}/`);
+    return response.data;
+  },
   getTimelessBoards: async (level: number = 10) => {
     const response = await api.get(`/timeless-boards/`, { params: { level } });
     return response.data;
@@ -793,6 +830,14 @@ export const adminAPI = {
     });
     return response.data;
   },
+  createUniqueBoards: async (boards: { board: string[][]; boojum: number[][]; title: string; date: string; time_limit?: number; gameboard_id?: number }[], boardSize: number = 4) => {
+    const response = await api.post('/admin/create-unique-boards/', {
+      boards,
+      board_size: boardSize,
+      language: 'en'
+    });
+    return response.data;
+  },
   createTimelessBoards: async (boards: { board: string[][]; boojum: number[][]; title: string; date: string; gameboard_id?: number }[], boardSize: number = 4) => {
     const response = await api.post('/admin/create-timeless-boards/', { 
       boards,
@@ -805,7 +850,7 @@ export const adminAPI = {
     const response = await api.get('/admin/default-board-dates/');
     return response.data;
   },
-  checkBoardDate: async (date: string, boardType: 'daily' | 'timeless') => {
+  checkBoardDate: async (date: string, boardType: 'daily' | 'unique' | 'timeless') => {
     const response = await api.post('/admin/check-board-date/', { date, board_type: boardType });
     return response.data;
   },
@@ -817,7 +862,7 @@ export const adminAPI = {
     const response = await api.get('/admin/timeless-boards/', { params: { page } });
     return response.data;
   },
-  listBoardsForDeletion: async (page: number = 1, pageSize: number = 20, type: 'all' | 'gameboard' | 'daily' | 'timeless' = 'all') => {
+  listBoardsForDeletion: async (page: number = 1, pageSize: number = 20, type: 'all' | 'gameboard' | 'daily' | 'unique' | 'timeless' = 'all') => {
     const response = await api.get('/admin/list-boards/', { params: { page, page_size: pageSize, type } });
     return response.data;
   },
@@ -827,6 +872,10 @@ export const adminAPI = {
   },
   deleteDailyBoard: async (boardId: number) => {
     const response = await api.delete(`/admin/delete-daily-board/${boardId}/`);
+    return response.data;
+  },
+  deleteUniqueBoard: async (boardId: number) => {
+    const response = await api.delete(`/admin/delete-unique-board/${boardId}/`);
     return response.data;
   },
   deleteTimelessBoard: async (boardId: number) => {
@@ -896,6 +945,30 @@ export const adminAPI = {
   },
   clearBotMemoriesForUser: async (username: string): Promise<{ username: string; deleted: number }> => {
     const response = await api.delete(`/admin/bots/memories/${encodeURIComponent(username)}/`);
+    return response.data;
+  },
+  listDailyBots: async () => {
+    const response = await api.get('/admin/daily-bots/');
+    return response.data;
+  },
+  createDailyBot: async (data: {
+    game_bot_id?: number;
+    user_id?: number;
+    username?: string;
+    enabled?: boolean;
+    speed_skill?: number;
+    word_length_skill?: number;
+    play_chance?: number;
+  }) => {
+    const response = await api.post('/admin/daily-bots/', data);
+    return response.data;
+  },
+  updateDailyBot: async (botId: number, data: Record<string, unknown>) => {
+    const response = await api.patch(`/admin/daily-bots/${botId}/`, data);
+    return response.data;
+  },
+  deleteDailyBot: async (botId: number) => {
+    const response = await api.delete(`/admin/daily-bots/${botId}/`);
     return response.data;
   },
 };

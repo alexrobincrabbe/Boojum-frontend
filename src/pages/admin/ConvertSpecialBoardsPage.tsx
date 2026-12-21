@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { adminAPI } from '../../services/api';
 import { toast } from 'react-toastify';
-import { Calendar, Infinity, RefreshCw } from 'lucide-react';
+import { Calendar, Infinity, RefreshCw, Fingerprint } from 'lucide-react';
 import './ConvertSpecialBoardsPage.css';
 
 type Board = string[][];
 type BoojumBoard = number[][]; // 0 = normal, 1 = snark, 2 = boojum
-type BoardType = 'daily' | 'timeless' | null;
+type BoardType = 'daily' | 'unique' | 'timeless' | null;
 
 interface BoardMetadata {
   title: string;
@@ -117,7 +117,7 @@ const ConvertSpecialBoardsPage = () => {
     setSelectedBoardIds(newSelected);
   };
 
-  const getNextDate = (type: 'daily' | 'timeless', baseDate: string, currentMetadata: { [key: number]: BoardMetadata }, currentTypes: { [key: number]: BoardType }, excludeBoardId: number): string => {
+  const getNextDate = (type: 'daily' | 'unique' | 'timeless', baseDate: string, currentMetadata: { [key: number]: BoardMetadata }, currentTypes: { [key: number]: BoardType }, excludeBoardId: number): string => {
     // Base date from database is already the next date (last date + 1 day)
     let latestDate = new Date(baseDate);
     
@@ -147,7 +147,7 @@ const ConvertSpecialBoardsPage = () => {
     setBoardTypes(newTypes);
 
     // Initialize boojum board if switching to daily/timeless
-    if (type === 'daily' || type === 'timeless') {
+    if (type === 'daily' || type === 'unique' || type === 'timeless') {
       const newBoojum = { ...boojumBoards };
       if (!newBoojum[boardId]) {
         const board = availableBoards.find(b => b.id === boardId);
@@ -192,6 +192,15 @@ const ConvertSpecialBoardsPage = () => {
             newMetadata[boardId].date = nextDate;
             newMetadata[boardId].title = `Daily Board #${boardNumber}`;
             // Initialize timer to default if not already set
+            if (!newMetadata[boardId].timer) {
+              newMetadata[boardId].timer = 90;
+            }
+          } else if (type === 'unique') {
+            nextDate = getNextDate('unique', data.next_unique_date || '', newMetadata, newTypes, boardId);
+            const uniqueCount = Object.entries(newTypes).filter(([id, t]) => t === 'unique' && parseInt(id) !== boardId).length;
+            boardNumber = (data.next_unique_number || 1) + uniqueCount;
+            newMetadata[boardId].date = nextDate;
+            newMetadata[boardId].title = `Unique Board #${boardNumber}`;
             if (!newMetadata[boardId].timer) {
               newMetadata[boardId].timer = 90;
             }
@@ -240,7 +249,7 @@ const ConvertSpecialBoardsPage = () => {
     setBoardMetadata(newMetadata);
 
     const boardType = boardTypes[boardId];
-    if (date && (boardType === 'daily' || boardType === 'timeless')) {
+    if (date && (boardType === 'daily' || boardType === 'unique' || boardType === 'timeless')) {
       try {
         const response = await adminAPI.checkBoardDate(date, boardType);
         if (!response.available) {
@@ -344,12 +353,12 @@ const ConvertSpecialBoardsPage = () => {
     // Validate selected boards
     for (const boardId of selectedBoardIds) {
       const boardType = boardTypes[boardId];
-      if (!boardType || (boardType !== 'daily' && boardType !== 'timeless')) {
-        toast.error(`Board ID ${boardId} must be set as Daily Board or Timeless Board`);
+      if (!boardType || (boardType !== 'daily' && boardType !== 'unique' && boardType !== 'timeless')) {
+        toast.error(`Board ID ${boardId} must be set as Daily Board, Unique Board, or Timeless Board`);
         return;
       }
 
-      if (boardType === 'daily' || boardType === 'timeless') {
+      if (boardType === 'daily' || boardType === 'unique' || boardType === 'timeless') {
         const metadata = boardMetadata[boardId];
         if (!metadata || !metadata.title || !metadata.date) {
           toast.error(`Board ID ${boardId} (${boardType}) requires a title and date`);
@@ -360,10 +369,10 @@ const ConvertSpecialBoardsPage = () => {
           return;
         }
         // Validate timer for daily boards
-        if (boardType === 'daily') {
+        if (boardType === 'daily' || boardType === 'unique') {
           const timer = metadata.timer ?? 90;
           if (!timer || timer < 1 || !Number.isFinite(timer)) {
-            toast.error(`Board ID ${boardId} (daily) requires a valid timer (minimum 1 second)`);
+            toast.error(`Board ID ${boardId} (${boardType}) requires a valid timer (minimum 1 second)`);
             return;
           }
         }
@@ -374,6 +383,7 @@ const ConvertSpecialBoardsPage = () => {
     try {
       // Separate boards by type
       const dailyBoards: { board: Board; boojum: BoojumBoard; title: string; date: string; time_limit: number; boardId: number }[] = [];
+      const uniqueBoards: { board: Board; boojum: BoojumBoard; title: string; date: string; time_limit: number; boardId: number }[] = [];
       const timelessBoards: { board: Board; boojum: BoojumBoard; title: string; date: string; boardId: number }[] = [];
 
       for (const boardId of selectedBoardIds) {
@@ -402,6 +412,15 @@ const ConvertSpecialBoardsPage = () => {
             time_limit: metadata.timer || 90,
             boardId,
           });
+        } else if (boardType === 'unique') {
+          uniqueBoards.push({
+            board: board.letters,
+            boojum,
+            title: metadata.title,
+            date: metadata.date,
+            time_limit: metadata.timer || 90,
+            boardId,
+          });
         } else if (boardType === 'timeless') {
           timelessBoards.push({
             board: board.letters,
@@ -421,6 +440,13 @@ const ConvertSpecialBoardsPage = () => {
       if (dailyBoards.length > 0) {
         await adminAPI.createDailyBoards(
           dailyBoards.map(({ boardId, ...rest }) => ({ ...rest, gameboard_id: boardId })),
+          boardSize
+        );
+      }
+
+      if (uniqueBoards.length > 0) {
+        await adminAPI.createUniqueBoards(
+          uniqueBoards.map(({ boardId, ...rest }) => ({ ...rest, gameboard_id: boardId })),
           boardSize
         );
       }
@@ -487,7 +513,7 @@ const ConvertSpecialBoardsPage = () => {
         ) : availableBoards.length === 0 ? (
           <div className="no-boards-message">
             <p>No available special boards found.</p>
-            <p>All special boards are already assigned to Daily or Timeless boards.</p>
+            <p>All special boards are already assigned to Daily, Unique, or Timeless boards.</p>
           </div>
         ) : (
           <>
@@ -497,7 +523,7 @@ const ConvertSpecialBoardsPage = () => {
                 const boardType = boardTypes[board.id] || null;
                 const boojumBoard = boojumBoards[board.id];
                 const metadata = boardMetadata[board.id];
-                const showMarkingBoard = isSelected && (boardType === 'daily' || boardType === 'timeless') && boojumBoard;
+                const showMarkingBoard = isSelected && (boardType === 'daily' || boardType === 'unique' || boardType === 'timeless') && boojumBoard;
                 const markingMode = activeMarkingMode[board.id];
 
                 return (
@@ -559,6 +585,13 @@ const ConvertSpecialBoardsPage = () => {
                               Daily Board
                             </button>
                             <button
+                              className={`type-btn ${boardType === 'unique' ? 'active' : ''}`}
+                              onClick={() => handleBoardTypeChange(board.id, boardType === 'unique' ? null : 'unique')}
+                            >
+                              <Fingerprint size={16} />
+                              Unique Board
+                            </button>
+                            <button
                               className={`type-btn ${boardType === 'timeless' ? 'active' : ''}`}
                               onClick={() => handleBoardTypeChange(board.id, boardType === 'timeless' ? null : 'timeless')}
                             >
@@ -568,7 +601,7 @@ const ConvertSpecialBoardsPage = () => {
                           </div>
                         </div>
 
-                        {(boardType === 'daily' || boardType === 'timeless') && (
+                        {(boardType === 'daily' || boardType === 'unique' || boardType === 'timeless') && (
                           <>
                             <div className="board-metadata">
                               <div className="metadata-field">
@@ -593,7 +626,7 @@ const ConvertSpecialBoardsPage = () => {
                                   <div className="error-message">{dateErrors[board.id]}</div>
                                 )}
                               </div>
-                              {boardType === 'daily' && (
+                              {(boardType === 'daily' || boardType === 'unique') && (
                                 <div className="metadata-field">
                                   <label>Timer (seconds)</label>
                                   <input

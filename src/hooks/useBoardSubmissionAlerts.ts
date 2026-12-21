@@ -10,11 +10,13 @@ export function useBoardSubmissionAlerts() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const [dailyNeedsPlay, setDailyNeedsPlay] = useState(false);
+  const [uniqueNeedsPlay, setUniqueNeedsPlay] = useState(false);
   const [timelessNeedsPlay, setTimelessNeedsPlay] = useState(false);
 
   const poll = useCallback(async () => {
     if (!isAuthenticated) {
       setDailyNeedsPlay(false);
+      setUniqueNeedsPlay(false);
       setTimelessNeedsPlay(false);
       return;
     }
@@ -22,6 +24,7 @@ export function useBoardSubmissionAlerts() {
     try {
       const data = await lobbyAPI.getBoardSubmissionAlerts();
       setDailyNeedsPlay(Boolean(data.daily));
+      setUniqueNeedsPlay(Boolean(data.unique));
       setTimelessNeedsPlay(Boolean(data.timeless));
     } catch (error) {
       console.error('Error polling board submission alerts:', error);
@@ -46,5 +49,5 @@ export function useBoardSubmissionAlerts() {
     void poll();
   }, [location.pathname, isAuthenticated, poll]);
 
-  return { dailyNeedsPlay, timelessNeedsPlay };
+  return { dailyNeedsPlay, uniqueNeedsPlay, timelessNeedsPlay };
 }

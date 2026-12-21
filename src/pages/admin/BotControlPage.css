@@ -23,6 +23,30 @@
   max-width: 42rem;
 }
 
+.bot-control-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.bot-control-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid rgba(113, 187, 233, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ccc;
+  cursor: pointer;
+}
+
+.bot-control-tabs button.active {
+  border-color: #71bbe9;
+  background: rgba(113, 187, 233, 0.16);
+  color: #e8f6ff;
+}
+
 .bot-control-layout {
   display: grid;
   grid-template-columns: 260px 1fr;
@@ -159,6 +183,16 @@
 .bot-list-inactive {
   font-size: 0.75rem;
   color: #c96;
+}
+
+.bot-list-played {
+  display: block;
+  font-size: 0.75rem;
+  color: #7ce7a8;
+}
+
+.daily-bot-today {
+  margin: -0.25rem 0 1rem;
 }
 
 .bot-editor-panel {

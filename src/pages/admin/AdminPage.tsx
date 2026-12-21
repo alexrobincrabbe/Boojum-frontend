@@ -43,7 +43,7 @@ const AdminPage = () => {
                 <Gamepad2 size={20} />
                 <div>
                   <div className="link-title">Convert Special Boards</div>
-                  <div className="link-description">Convert existing special boards to Daily or Timeless boards</div>
+                  <div className="link-description">Convert existing special boards to Daily, Unique, or Timeless boards</div>
                 </div>
               </Link>
               <Link to="/admin/timeless-board-words" className="admin-link">
@@ -57,14 +57,14 @@ const AdminPage = () => {
                 <Trash2 size={20} />
                 <div>
                   <div className="link-title">Delete Boards</div>
-                  <div className="link-description">Delete gameboards, daily boards, or timeless boards</div>
+                  <div className="link-description">Delete gameboards, daily boards, unique boards, or timeless boards</div>
                 </div>
               </Link>
               <Link to="/admin/bot-control" className="admin-link">
                 <Bot size={20} />
                 <div>
                   <div className="link-title">Bot Control</div>
-                  <div className="link-description">Create AI players for live rooms, schedules, and personalities</div>
+                  <div className="link-description">Create AI players for live rooms, and choose which bots play the daily board</div>
                 </div>
               </Link>
             </div>

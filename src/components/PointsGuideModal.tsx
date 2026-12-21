@@ -25,6 +25,11 @@ interface TodayProgress {
     points: number;
     star: ProgressStar;
   };
+  unique?: {
+    completed: boolean;
+    points: number;
+    star: ProgressStar;
+  };
   timeless: {
     points: number;
     level: number | null;
@@ -185,6 +190,16 @@ export function PointsGuideModal({ isOpen, onClose }: PointsGuideModalProps) {
                 </li>
 
                 <li className="points-guide-row">
+                  <ProgressStarIcon star={progress?.unique?.star || 'empty'} />
+                  <span className="points-guide-row-label">Unique board</span>
+                  <span className="points-guide-row-meta">
+                    {progress?.unique?.completed ? 'Completed' : 'Not completed'}
+                    {' · '}
+                    {progress?.unique?.points ?? 0} pts
+                  </span>
+                </li>
+
+                <li className="points-guide-row">
                   <ProgressStarIcon star={timeless?.star || 'empty'} />
                   <span className="points-guide-row-label">Timeless</span>
                   <span className="points-guide-row-meta">
@@ -243,6 +258,9 @@ export function PointsGuideModal({ isOpen, onClose }: PointsGuideModalProps) {
               </li>
               <li>
                 <strong>Daily board.</strong> Points are awarded based on your score, once per board.
+              </li>
+              <li>
+                <strong>Unique board.</strong> Points are awarded from your unique-word score after the 24-hour window ends.
               </li>
               <li>
                 <strong>Timeless.</strong> 50 / 100 / 200 points at 50% / 75% / 100%, multiplied by the level

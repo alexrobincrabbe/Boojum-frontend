@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { adminAPI } from '../../services/api';
 import { toast } from 'react-toastify';
-import { Bot, Plus, Trash2, ArrowLeft, Save, UserPen, Brain } from 'lucide-react';
+import { Bot, Plus, Trash2, ArrowLeft, Save, UserPen, Brain, CalendarDays } from 'lucide-react';
+import DailyBoardBotsPanel from './DailyBoardBotsPanel';
 import './BotControlPage.css';
 
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -71,6 +72,7 @@ const BotControlPage = () => {
 
   const [newName, setNewName] = useState('');
   const [newRoomId, setNewRoomId] = useState<number | ''>('');
+  const [tab, setTab] = useState<'live' | 'daily'>('live');
 
   const selected = bots.find((b) => b.id === selectedId) ?? null;
 
@@ -97,8 +99,8 @@ const BotControlPage = () => {
   }, []);
 
   useEffect(() => {
-    if (user?.is_superuser) load();
-  }, [user, load]);
+    if (user?.is_superuser && tab === 'live') load();
+  }, [user, load, tab]);
 
   if (!user?.is_superuser) {
     return (
@@ -207,11 +209,34 @@ const BotControlPage = () => {
             <Bot size={28} /> Bot Control
           </h1>
           <p className="bot-control-subtitle">
-            AI players for live game rooms only. Schedules use UTC. Rooms keep running while a bot is scheduled in.
+            Live-room AI players and daily board bots. Live-room schedules use UTC. Rooms keep running while a bot is scheduled in.
           </p>
         </div>
 
-        {loading ? (
+        <div className="bot-control-tabs" role="tablist" aria-label="Bot control sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'live'}
+            className={tab === 'live' ? 'active' : ''}
+            onClick={() => setTab('live')}
+          >
+            <Bot size={16} /> Live rooms
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'daily'}
+            className={tab === 'daily' ? 'active' : ''}
+            onClick={() => setTab('daily')}
+          >
+            <CalendarDays size={16} /> Daily board
+          </button>
+        </div>
+
+        {tab === 'daily' ? (
+          <DailyBoardBotsPanel />
+        ) : loading ? (
           <p>Loading…</p>
         ) : (
           <div className="bot-control-layout">

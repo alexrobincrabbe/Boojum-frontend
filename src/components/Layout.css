@@ -156,6 +156,10 @@
   gap: 24px;
 }
 
+.topbar-shortcuts-group--mobile {
+  display: none;
+}
+
 .topbar-shortcut-group {
   display: flex;
   align-items: center;
@@ -336,6 +340,21 @@
   box-shadow: 0 0 6px rgba(245, 206, 69, 1), 0 0 12px rgba(245, 206, 69, 0.6);
 }
 
+.topbar-shortcut--unique-board.topbar-shortcut--active {
+  border-color: var(--color-green, #33c15b);
+  color: var(--color-green, #33c15b);
+  --flash-rgb: 51, 193, 91;
+}
+
+.topbar-shortcut--unique-board.topbar-shortcut--active:hover {
+  background-color: rgba(51, 193, 91, 0.15);
+}
+
+.topbar-shortcut--unique-board.topbar-shortcut--active .topbar-shortcut-badge {
+  background-color: var(--color-green, #33c15b);
+  box-shadow: 0 0 6px rgba(51, 193, 91, 1), 0 0 12px rgba(51, 193, 91, 0.6);
+}
+
 /* Active: Timeless board — pink */
 .topbar-shortcut--timeless-board.topbar-shortcut--active {
   border-color: var(--color-pink);
@@ -367,8 +386,21 @@
   box-shadow: 0 0 6px rgba(94, 76, 176, 1), 0 0 10px rgba(94, 76, 176, 0.6);
 }
 
+/* Unique Board widened the left shortcut group, so keep Doodle in flow
+   before it can overlap Cluejum while still absolutely centred. */
+@media (max-width: 1639px) and (min-width: 769px) {
+  .top-bar-center {
+    position: static;
+    left: auto;
+    top: auto;
+    transform: none;
+    flex: 0 0 auto;
+    margin: 0 6px;
+  }
+}
+
 /* Tablet / smaller desktop: shrink shortcuts so the centred Doodle doesn't overlap */
-@media (max-width: 1180px) and (min-width: 769px) {
+@media (max-width: 1360px) and (min-width: 769px) {
   .top-bar {
     padding: 0 12px;
   }
@@ -463,12 +495,44 @@
     padding: 0 10px;
   }
 
+  .top-bar-left {
+    gap: 8px;
+    min-width: 0;
+  }
+
   .top-bar-right {
     gap: 8px;
   }
 
   .topbar-shortcuts-group--desktop {
     display: none !important;
+  }
+
+  .topbar-shortcuts-group--mobile {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .topbar-shortcuts-group--mobile .topbar-shortcut {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 8px;
+  }
+
+  .topbar-shortcuts-group--mobile .topbar-shortcut svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .topbar-shortcuts-group--mobile .topbar-shortcut-label {
+    display: none;
+  }
+
+  .topbar-shortcuts-group--mobile .topbar-shortcut-badge {
+    top: -3px;
+    right: -3px;
   }
 
   .mobile-bottom-bar {
@@ -792,6 +856,44 @@
   animation: profile-points-flash 0.5s ease-out;
 }
 
+/* Narrow phones: keep Tournament/Points on the top left without colliding with the right-side icons */
+@media (max-width: 380px) {
+  .top-bar {
+    padding: 0 6px;
+  }
+
+  .top-bar-left {
+    gap: 6px;
+  }
+
+  .top-bar-right {
+    gap: 5px;
+  }
+
+  .topbar-shortcuts-group--mobile {
+    gap: 4px;
+  }
+
+  .burger-button,
+  .topbar-shortcuts-group--mobile .topbar-shortcut,
+  .discord-link,
+  .notification-button,
+  .profile-picture-button-top,
+  .profile-picture-avatar-wrap,
+  .mobile-users-button,
+  .profile-picture-cluster.has-points-total .profile-picture-avatar-wrap {
+    width: 36px;
+    height: 36px;
+  }
+
+  .topbar-shortcuts-group--mobile .topbar-shortcut svg,
+  .discord-link svg,
+  .notification-button svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 @keyframes profile-points-flash {
   0% {
     color: var(--color-yellow);
@@ -1092,6 +1194,7 @@
 
 .right-sidebar .sidebar-nav {
   padding: 0;
+  flex: 0 0 auto;
 }
 
 .nav-section {
@@ -1389,6 +1492,9 @@
   box-shadow: -2px 0 10px var(--bg-blue-30);
   z-index: 1001; /* Above players online bar (z-index 999) */
   transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
@@ -1783,6 +1889,11 @@
   margin-top: 8px;
   padding-top: 8px;
   position: relative;
+  flex: 1 1 0;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .sidebar-activities::before {
@@ -1804,8 +1915,13 @@
   letter-spacing: 1px;
 }
 
+.sidebar-activities .sidebar-section-title {
+  flex-shrink: 0;
+}
+
 .sidebar-activities-feed {
-  max-height: 400px;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -1895,13 +2011,16 @@
   margin-top: 0;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 70px - 300px);
+  flex: 2 1 0;
+  min-height: 340px;
+  overflow: hidden;
 }
 
 .sidebar-chat-header {
   position: relative;
   margin-bottom: 15px;
   width: 100%;
+  flex-shrink: 0;
 }
 
 .sidebar-chat-header .sidebar-section-title {
@@ -1917,9 +2036,9 @@
 }
 
 .sidebar-chat-messages {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 150px;
   overflow-y: auto;
-  max-height: 200px;
   margin-bottom: 15px;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.3);
@@ -1957,6 +2076,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  flex-shrink: 0;
 }
 
 .sidebar-chat-input {
@@ -2001,6 +2121,33 @@
   background-color: var(--bg-blue-20);
   color: var(--color-yellow);
   border-color: var(--color-yellow);
+}
+
+/* Short viewports: keep the lobby chat readable instead of collapsing to one message */
+@media (max-height: 760px) {
+  .sidebar-chat {
+    padding: 12px 16px;
+  }
+
+  .sidebar-chat-header {
+    margin-bottom: 8px;
+  }
+
+  .sidebar-chat-messages {
+    margin-bottom: 8px;
+    min-height: 160px;
+  }
+
+  .sidebar-activities {
+    padding: 12px 16px;
+    padding-top: 8px;
+  }
+}
+
+@media (max-height: 560px) {
+  .sidebar-chat {
+    min-height: 280px;
+  }
 }
 
 /* Users Online */

@@ -23,6 +23,8 @@ interface WordListsProps {
   showColorBanner?: boolean; // Whether to show color coding banner (default: true for finished games)
   showDefinitionBanner?: boolean; // Whether to show definition banner (default: true)
   isLiveGameRoom?: boolean; // Whether this is a live game room (not daily board, tournament, or timeless board)
+  foundWordsOnly?: boolean; // Unique Board: show only the current player's found words
+  hideWordScores?: boolean; // Unique Board: hide per-word scores until reveal
 }
 
 // Type guard to check if WordData is in protocol format
@@ -48,6 +50,8 @@ export function WordLists({
   showColorBanner,
   showDefinitionBanner = true,
   isLiveGameRoom: _isLiveGameRoom = false,
+  foundWordsOnly = false,
+  hideWordScores = false,
 }: WordListsProps) {
   // Definition popup state (hooks must be called before any early returns)
   const [popup, setPopup] = useState<{ word: string; definition: string } | null>(null);
@@ -276,7 +280,7 @@ export function WordLists({
     } else if (Array.isArray(words)) {
       // Simple format: string[]
       const wordsArray = words as string[];
-      if (isPlaying) {
+      if (isPlaying || foundWordsOnly) {
         // During gameplay, only show found words
         // wordsFound may store lowercase (GameRoom) or uppercase (TimelessBoardGameRoom)
         // Check both cases to handle both formats
@@ -369,7 +373,7 @@ export function WordLists({
                         style={{ cursor: 'pointer' }}
                       >
                         <span>{word}</span>
-                        {wordScore !== undefined && (
+                        {!hideWordScores && wordScore !== undefined && (
                           <span className="word-score">({wordScore}pts)</span>
                         )}
                       </div>
