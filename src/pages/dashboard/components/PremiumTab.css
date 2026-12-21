@@ -134,10 +134,24 @@
   font-weight: bold;
 }
 
+.change-amount {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.change-amount .premium-note {
+  color: #ccc;
+}
+
+.change-amount .subscribe-button {
+  margin-bottom: 12px;
+}
+
 .manage-subscription-button {
   background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
   color: white;
   margin-top: 10px;
+  width: 100%;
 }
 
 .manage-subscription-button:hover:not(:disabled) {

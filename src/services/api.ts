@@ -346,6 +346,10 @@ export const premiumAPI = {
     const response = await api.post('/premium/portal/');
     return response.data;
   },
+  updateSubscriptionAmount: async (amountPence: number) => {
+    const response = await api.post('/premium/subscription/amount/', { amount_pence: amountPence });
+    return response.data;
+  },
   getCustomRoom: async () => {
     const response = await api.get('/custom-room/');
     return response.data;

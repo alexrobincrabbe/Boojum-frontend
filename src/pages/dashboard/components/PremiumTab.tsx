@@ -78,6 +78,15 @@ const PremiumTab = () => {
       persistPremiumFlag(Boolean(status.is_premium));
       if (status.subscription) {
         setSubscriptionInfo(status.subscription);
+        const currentAmount = status.subscription.amount_pence;
+        if (typeof currentAmount === 'number' && currentAmount > 0) {
+          if (PREMIUM_AMOUNTS_PENCE.includes(currentAmount)) {
+            setPremiumAmountPence(currentAmount);
+            setCustomPremiumAmount('');
+          } else {
+            setCustomPremiumAmount((currentAmount / 100).toFixed(2));
+          }
+        }
       } else {
         setSubscriptionInfo(null);
       }
@@ -212,6 +221,39 @@ const PremiumTab = () => {
     }
   };
 
+  const handleChangeAmount = async () => {
+    setLoading(true);
+    setError(null);
+    setSuccess(null);
+
+    const amountPence = selectedPremiumPence();
+    if (amountPence === null || amountPence < MIN_PREMIUM_PENCE || amountPence > MAX_AMOUNT_PENCE) {
+      setError('Please enter a monthly amount between £4.99 and £100.00.');
+      setLoading(false);
+      return;
+    }
+    if (subscriptionInfo?.amount_pence === amountPence) {
+      setError('That is already your monthly amount.');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const status = await premiumAPI.updateSubscriptionAmount(amountPence);
+      setPremiumStatus(Boolean(status.is_premium));
+      setHasStripeSubscription(Boolean(status.has_stripe_subscription));
+      persistPremiumFlag(Boolean(status.is_premium));
+      if (status.subscription) {
+        setSubscriptionInfo(status.subscription);
+      }
+      setSuccess(`Your monthly amount is now ${formatGbp(amountPence)}. Stripe will charge or credit the difference for the rest of this billing period.`);
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Failed to update the monthly amount. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleManageSubscription = async () => {
     setLoading(true);
     setError(null);
@@ -235,6 +277,17 @@ const PremiumTab = () => {
       return `Upgrade to Premium · ${formatGbp(amountPence)}/month`;
     }
     return 'Upgrade to Premium';
+  };
+
+  const changeAmountButtonLabel = () => {
+    const amountPence = selectedPremiumPence();
+    if (loading) {
+      return 'Updating...';
+    }
+    if (amountPence) {
+      return `Update monthly amount · ${formatGbp(amountPence)}`;
+    }
+    return 'Update monthly amount';
   };
 
   return (
@@ -344,13 +397,54 @@ const PremiumTab = () => {
               )}
 
               {hasStripeSubscription && (
-                <button
-                  className="premium-button manage-subscription-button"
-                  onClick={handleManageSubscription}
-                  disabled={loading}
-                >
-                  {loading ? 'Loading...' : 'Manage Subscription'}
-                </button>
+                <div className="change-amount">
+                  <p className="premium-note">
+                    You can change your monthly amount here. Paying above £4.99 does not unlock additional premium features.
+                    Stripe will charge or credit the difference for the rest of this billing period.
+                  </p>
+                  <div className="donation-amounts">
+                    {PREMIUM_AMOUNTS_PENCE.map((amount) => (
+                      <button
+                        key={amount}
+                        className={`donation-amount-button ${!customPremiumAmount && premiumAmountPence === amount ? 'selected' : ''}`}
+                        onClick={() => {
+                          setPremiumAmountPence(amount);
+                          setCustomPremiumAmount('');
+                        }}
+                      >
+                        {formatGbp(amount)}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="custom-amount">
+                    <label htmlFor="change-premium-amount">Custom monthly amount:</label>
+                    <div className="custom-amount-input">
+                      <span className="currency-symbol">£</span>
+                      <input
+                        id="change-premium-amount"
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="4.99 minimum"
+                        value={customPremiumAmount}
+                        onChange={(e) => setCustomPremiumAmount(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <button
+                    className="premium-button subscribe-button"
+                    onClick={handleChangeAmount}
+                    disabled={loading || selectedPremiumPence() === subscriptionInfo?.amount_pence}
+                  >
+                    {changeAmountButtonLabel()}
+                  </button>
+                  <button
+                    className="premium-button manage-subscription-button"
+                    onClick={handleManageSubscription}
+                    disabled={loading}
+                  >
+                    {loading ? 'Loading...' : 'Manage Subscription'}
+                  </button>
+                </div>
               )}
             </div>
           )}
