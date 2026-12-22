@@ -491,7 +491,8 @@ white-space: nowrap;
 /* Board Grid - matches game_board.css - applies to all boards */
 #board,
 #daily-board,
-#timeless-board {
+#timeless-board,
+#unique-board {
   display: grid;
   position: relative;
   /* grid-template-columns and grid-template-rows are set dynamically via inline styles based on board size */
@@ -522,7 +523,9 @@ white-space: nowrap;
 #daily-board.board-dark,
 #daily-board .board-dark,
 #timeless-board.board-dark,
+#unique-board.board-dark,
 #timeless-board .board-dark,
+#unique-board .board-dark,
 .board-dark {
   background-color: #352870;
   border: solid #eb5497 3px;
@@ -533,7 +536,9 @@ white-space: nowrap;
 #daily-board.board-light,
 #daily-board .board-light,
 #timeless-board.board-light,
+#unique-board.board-light,
 #timeless-board .board-light,
+#unique-board .board-light,
 .board-light {
   background-color: #abb3ce;
   border: solid #1b1835 3px;
@@ -543,7 +548,8 @@ white-space: nowrap;
 .letter,
 #board .letter,
 #daily-board .letter,
-#timeless-board .letter {
+#timeless-board .letter,
+#unique-board .letter {
   display: flex;
   border: 1px solid white;
   font-weight: 450;
@@ -563,7 +569,8 @@ white-space: nowrap;
 .letter.dark-mode,
 #board .letter.dark-mode,
 #daily-board .letter.dark-mode,
-#timeless-board .letter.dark-mode {
+#timeless-board .letter.dark-mode,
+#unique-board .letter.dark-mode {
   color: white;
   background-color: #1b1835;
 }
@@ -571,7 +578,8 @@ white-space: nowrap;
 .letter.light-mode,
 #board .letter.light-mode,
 #daily-board .letter.light-mode,
-#timeless-board .letter.light-mode {
+#timeless-board .letter.light-mode,
+#unique-board .letter.light-mode {
   background-color: white;
   color: #13132a;
 }
@@ -580,21 +588,24 @@ white-space: nowrap;
 /* Dark mode */
 #board .tile-no-match-dark,
 #daily-board .tile-no-match-dark,
-#timeless-board .tile-no-match-dark {
+#timeless-board .tile-no-match-dark,
+#unique-board .tile-no-match-dark {
   background-color: rgb(155, 95, 155) !important;
   box-shadow: none !important;
 }
 
 #board .tile-partial-match-dark,
 #daily-board .tile-partial-match-dark,
-#timeless-board .tile-partial-match-dark {
+#timeless-board .tile-partial-match-dark,
+#unique-board .tile-partial-match-dark {
   background-color: rgb(173, 147, 86) !important;
   box-shadow: 0 0 8px #f5ce45 !important;
 }
 
 #board .tile-match-dark,
 #daily-board .tile-match-dark,
-#timeless-board .tile-match-dark {
+#timeless-board .tile-match-dark,
+#unique-board .tile-match-dark {
   background-color: rgb(73, 156, 127) !important;
   box-shadow: 0 0 30px #33c15b !important;
 }
@@ -602,20 +613,23 @@ white-space: nowrap;
 /* Light mode */
 #board .tile-no-match-light,
 #daily-board .tile-no-match-light,
-#timeless-board .tile-no-match-light {
+#timeless-board .tile-no-match-light,
+#unique-board .tile-no-match-light {
   background-color: rgb(245, 160, 202) !important;
 }
 
 #board .tile-partial-match-light,
 #daily-board .tile-partial-match-light,
-#timeless-board .tile-partial-match-light {
+#timeless-board .tile-partial-match-light,
+#unique-board .tile-partial-match-light {
   background-color: rgb(238, 212, 119) !important;
   box-shadow: 0 0 10px rgb(0, 0, 0) !important;
 }
 
 #board .tile-match-light,
 #daily-board .tile-match-light,
-#timeless-board .tile-match-light {
+#timeless-board .tile-match-light,
+#unique-board .tile-match-light {
   background-color: rgb(87, 255, 92) !important;
   box-shadow: 0 0 30px rgb(0, 0, 0) !important;
 }
@@ -623,7 +637,8 @@ white-space: nowrap;
 /* Grey mode - dark */
 #board .tile-no-match-grey-dark,
 #daily-board .tile-no-match-grey-dark,
-#timeless-board .tile-no-match-grey-dark {
+#timeless-board .tile-no-match-grey-dark,
+#unique-board .tile-no-match-grey-dark {
   background-color: rgb(145, 155, 190) !important;
   box-shadow: 0 0 10px #919bbe !important;
 }
@@ -631,14 +646,16 @@ white-space: nowrap;
 /* Grey mode - light */
 #board .tile-no-match-grey-light,
 #daily-board .tile-no-match-grey-light,
-#timeless-board .tile-no-match-grey-light {
+#timeless-board .tile-no-match-grey-light,
+#unique-board .tile-no-match-grey-light {
   background-color: rgb(158, 174, 232) !important;
   box-shadow: 0 0 10px rgb(0, 0, 0) !important;
 }
 
 #board .tile-match-grey-light,
 #daily-board .tile-match-grey-light,
-#timeless-board .tile-match-grey-light {
+#timeless-board .tile-match-grey-light,
+#unique-board .tile-match-grey-light {
   background-color: rgb(87, 255, 92) !important;
   box-shadow: 0 0 30px rgb(0, 0, 0) !important;
 }
@@ -646,7 +663,8 @@ white-space: nowrap;
 .letValue,
 #board .letValue,
 #daily-board .letValue,
-#timeless-board .letValue {
+#timeless-board .letValue,
+#unique-board .letValue {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -659,7 +677,8 @@ white-space: nowrap;
 .letValue.grey,
 #board .letValue.grey,
 #daily-board .letValue.grey,
-#timeless-board .letValue.grey {
+#timeless-board .letValue.grey,
+#unique-board .letValue.grey {
   color: #8b8b8b;
 }
 
@@ -669,7 +688,9 @@ white-space: nowrap;
 #daily-board .boojum,
 #daily-board .letter.boojum,
 #timeless-board .boojum,
-#timeless-board .letter.boojum {
+#unique-board .boojum,
+#timeless-board .letter.boojum,
+#unique-board .letter.boojum {
   border: solid #33c15b 10px;
   box-sizing: border-box;
 }
@@ -679,7 +700,9 @@ white-space: nowrap;
 #daily-board .snark,
 #daily-board .letter.snark,
 #timeless-board .snark,
-#timeless-board .letter.snark {
+#unique-board .snark,
+#timeless-board .letter.snark,
+#unique-board .letter.snark {
   border: solid #febe38 10px;
   box-sizing: border-box;
 }
@@ -691,7 +714,9 @@ white-space: nowrap;
   #daily-board .boojum,
   #daily-board .letter.boojum,
   #timeless-board .boojum,
-  #timeless-board .letter.boojum {
+  #unique-board .boojum,
+  #timeless-board .letter.boojum,
+  #unique-board .letter.boojum {
     border-width: 5px !important;
   }
 
@@ -700,7 +725,9 @@ white-space: nowrap;
   #daily-board .snark,
   #daily-board .letter.snark,
   #timeless-board .snark,
-  #timeless-board .letter.snark {
+  #unique-board .snark,
+  #timeless-board .letter.snark,
+  #unique-board .letter.snark {
     border-width: 5px !important;
   }
 }
@@ -711,7 +738,9 @@ white-space: nowrap;
   #daily-board .boojum,
   #daily-board .letter.boojum,
   #timeless-board .boojum,
-  #timeless-board .letter.boojum {
+  #unique-board .boojum,
+  #timeless-board .letter.boojum,
+  #unique-board .letter.boojum {
     border-width: 7px !important;
   }
 
@@ -720,7 +749,9 @@ white-space: nowrap;
   #daily-board .snark,
   #daily-board .letter.snark,
   #timeless-board .snark,
-  #timeless-board .letter.snark {
+  #unique-board .snark,
+  #timeless-board .letter.snark,
+  #unique-board .letter.snark {
     border-width: 7px !important;
   }
 }
@@ -981,7 +1012,8 @@ white-space: nowrap;
 
   #board,
   #daily-board,
-  #timeless-board {
+  #timeless-board,
+  #unique-board {
     width: min(92vw, calc(100vh - 300px));
     aspect-ratio: 1;
     gap: 15px;
@@ -991,14 +1023,16 @@ white-space: nowrap;
   .letter,
   #board .letter,
   #daily-board .letter,
-  #timeless-board .letter {
+  #timeless-board .letter,
+  #unique-board .letter {
     font-size: 10vw;
   }
 
   .letValue,
   #board .letValue,
   #daily-board .letValue,
-  #timeless-board .letValue {
+  #timeless-board .letValue,
+  #unique-board .letValue {
     font-size: 10vw;
   }
 
@@ -1067,7 +1101,8 @@ white-space: nowrap;
 
   #board,
   #daily-board,
-  #timeless-board {
+  #timeless-board,
+  #unique-board {
     width: min(35vw, calc(100vh - 200px));
     aspect-ratio: 1;
     gap: 15px;
@@ -1077,14 +1112,16 @@ white-space: nowrap;
   .letter,
   #board .letter,
   #daily-board .letter,
-  #timeless-board .letter {
+  #timeless-board .letter,
+  #unique-board .letter {
     font-size: 4.2vw;
   }
 
   .letValue,
   #board .letValue,
   #daily-board .letValue,
-  #timeless-board .letValue {
+  #timeless-board .letValue,
+  #unique-board .letValue {
     font-size: 4.2vw;
   }
 }

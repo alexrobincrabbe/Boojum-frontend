@@ -389,10 +389,17 @@ export default function UniqueBoardPage({ archiveBoardId }: { archiveBoardId?: n
                     if (currentBoard.boojum && Array.isArray(currentBoard.boojum) && currentBoard.boojum[row]) {
                       bonusValue = currentBoard.boojum[row][col] || 0;
                     }
+                    const isSnark = bonusValue === 1;
+                    const isBoojum = bonusValue === 2;
+
                     return (
                       <div
                         key={i}
-                        className={`letter ${darkMode ? 'dark-mode' : 'light-mode'} ${bonusValue === 1 ? 'snark' : ''} ${bonusValue === 2 ? 'boojum' : ''}`}
+                        className={`letter ${darkMode ? 'dark-mode' : 'light-mode'} ${isSnark ? 'snark' : ''} ${isBoojum ? 'boojum' : ''}`}
+                        data-x={row}
+                        data-y={col}
+                        data-index={i}
+                        data-letter={letter}
                       >
                         <div className="letValue">{letter}</div>
                       </div>
@@ -403,6 +410,42 @@ export default function UniqueBoardPage({ archiveBoardId }: { archiveBoardId?: n
             </div>
 
             <h3 className="word-list-title">All Words</h3>
+            {selectedPlayerIds.size > 0 && (
+              <div className="player-filter-banner">
+                <span className="filter-label">Filtered by:</span>
+                {Array.from(selectedPlayerIds).map((playerId) => {
+                  const player = currentBoard.scores.find((s) => s.player_id === playerId);
+                  return player ? (
+                    <span
+                      key={playerId}
+                      className="filtered-player-name"
+                      style={{ color: player.player_chat_color }}
+                      onClick={(e) => {
+                        togglePlayerFilter(playerId, e);
+                      }}
+                    >
+                      {player.player_display_name}
+                    </span>
+                  ) : null;
+                })}
+                <button
+                  className="clear-filter-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedPlayerIds(new Set());
+                    toast.info('Filter cleared - showing all players');
+                  }}
+                >
+                  Clear Filter
+                </button>
+              </div>
+            )}
+            {selectedPlayerIds.size === 0 && (
+              <div className="player-filter-banner">
+                <span className="filter-label">Showing: All players</span>
+                <span className="filter-hint">select players to add filters</span>
+              </div>
+            )}
             {(() => {
               const { boojum, snark } = getBonusLetters(currentBoard);
               const wordsByLengthForComponent: Record<string, Record<string, WordData>> = {};
