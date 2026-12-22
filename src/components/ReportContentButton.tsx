@@ -1,8 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { moderationAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
-import { blockUser } from '../utils/moderation';
+import {
+  BLOCKED_USERS_CHANGED_EVENT,
+  blockUser,
+  isUserBlocked,
+  unblockUser,
+} from '../utils/moderation';
 
 interface ReportContentButtonProps {
   contentType: 'chat' | 'forum_post' | 'forum_reply' | 'doodle' | 'doodle_comment' | 'profile';
@@ -24,6 +29,24 @@ export function ReportContentButton({
   const [reason, setReason] = useState('abuse');
   const [details, setDetails] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [blocked, setBlocked] = useState(() =>
+    reportedUsername ? isUserBlocked(reportedUsername) : false
+  );
+
+  useEffect(() => {
+    if (!reportedUsername) {
+      setBlocked(false);
+      return;
+    }
+    const refresh = () => setBlocked(isUserBlocked(reportedUsername));
+    refresh();
+    window.addEventListener(BLOCKED_USERS_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(BLOCKED_USERS_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, [reportedUsername]);
 
   if (!isAuthenticated) {
     return null;
@@ -77,8 +100,15 @@ export function ReportContentButton({
           type="button"
           className="block-user-button"
           onClick={() => {
-            blockUser(reportedUsername);
-            toast.success(`${reportedUsername} has been blocked on this device.`);
+            if (blocked) {
+              unblockUser(reportedUsername);
+              setBlocked(false);
+              toast.success(`${reportedUsername} has been unblocked on this device.`);
+            } else {
+              blockUser(reportedUsername);
+              setBlocked(true);
+              toast.success(`${reportedUsername} has been blocked on this device.`);
+            }
           }}
           style={{
             background: 'transparent',
@@ -90,7 +120,7 @@ export function ReportContentButton({
             marginLeft: 8,
           }}
         >
-          Block
+          {blocked ? 'Unblock' : 'Block'}
         </button>
       ) : null}
       {open ? (

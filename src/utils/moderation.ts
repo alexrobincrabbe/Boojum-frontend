@@ -1,4 +1,9 @@
 const BLOCKED_USERS_KEY = 'boojum_blocked_users';
+export const BLOCKED_USERS_CHANGED_EVENT = 'boojum-blocked-users-changed';
+
+function notifyBlockedUsersChanged(): void {
+  window.dispatchEvent(new Event(BLOCKED_USERS_CHANGED_EVENT));
+}
 
 export function getBlockedUsers(): string[] {
   try {
@@ -21,10 +26,12 @@ export function blockUser(username: string): void {
   if (!trimmed) return;
   const next = Array.from(new Set([...getBlockedUsers(), trimmed]));
   localStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify(next));
+  notifyBlockedUsersChanged();
 }
 
 export function unblockUser(username: string): void {
   const needle = username.trim().toLowerCase();
   const next = getBlockedUsers().filter((item) => item.toLowerCase() !== needle);
   localStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify(next));
+  notifyBlockedUsersChanged();
 }

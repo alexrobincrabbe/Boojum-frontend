@@ -1,7 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { dashboardAPI } from '../../../services/api';
 import { Loading } from '../../../components/Loading';
+import {
+  BLOCKED_USERS_CHANGED_EVENT,
+  getBlockedUsers,
+  unblockUser,
+} from '../../../utils/moderation';
 
 interface ChatColorChoice {
   value: string;
@@ -19,9 +24,31 @@ interface ChatSettingsTabProps {
 const ChatSettingsTab = ({ bundle }: ChatSettingsTabProps) => {
   const [chatColor, setChatColor] = useState<string | null>(null); // Start as null, load from bundle
   const [chatColorChoices, setChatColorChoices] = useState<ChatColorChoice[]>([]);
+  const [blockedUsers, setBlockedUsers] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const isInitialMount = useRef(true);
   const initialChatColor = useRef<string | null>(null);
+
+  const refreshBlockedUsers = useCallback(() => {
+    setBlockedUsers(getBlockedUsers());
+  }, []);
+
+  useEffect(() => {
+    refreshBlockedUsers();
+    const onBlockedUsersChanged = () => refreshBlockedUsers();
+    window.addEventListener(BLOCKED_USERS_CHANGED_EVENT, onBlockedUsersChanged);
+    window.addEventListener('storage', onBlockedUsersChanged);
+    return () => {
+      window.removeEventListener(BLOCKED_USERS_CHANGED_EVENT, onBlockedUsersChanged);
+      window.removeEventListener('storage', onBlockedUsersChanged);
+    };
+  }, [refreshBlockedUsers]);
+
+  const handleUnblock = (username: string) => {
+    unblockUser(username);
+    refreshBlockedUsers();
+    toast.success(`${username} has been unblocked on this device.`);
+  };
 
   useEffect(() => {
     const initFromBundle = () => {
@@ -120,6 +147,31 @@ const ChatSettingsTab = ({ bundle }: ChatSettingsTabProps) => {
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="blocked-users-section">
+          <label>Blocked Users</label>
+          <p className="blocked-users-hint">
+            Blocked users are hidden from chat, forum replies, and doodle comments on this device.
+          </p>
+          {blockedUsers.length > 0 ? (
+            <ul className="blocked-users-list no-bullet-list">
+              {blockedUsers.map((username) => (
+                <li key={username} className="blocked-user-item">
+                  <span className="blocked-user-name">{username}</span>
+                  <button
+                    type="button"
+                    className="unblock-user-button"
+                    onClick={() => handleUnblock(username)}
+                  >
+                    Unblock
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="blocked-users-empty">You have not blocked anyone on this device.</p>
+          )}
         </div>
       </div>
     </div>
