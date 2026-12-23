@@ -65,8 +65,8 @@ export default function DeleteAccountPage() {
         </ol>
         <p>
           If you cannot sign in, email{" "}
-          <a href="mailto:privacy@boojumgames.com" style={linkStyle}>
-            privacy@boojumgames.com
+          <a href="mailto:boojumgames@gmail.com" style={linkStyle}>
+            boojumgames@gmail.com
           </a>{" "}
           from the address on the account and ask us to delete it. We will respond within 30 days.
         </p>

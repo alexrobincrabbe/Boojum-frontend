@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p style={{ color: "#94a3b8", marginBottom: "40px" }}>
-          Last updated: 2 September 2026
+          Last updated: 23 December 2026
         </p>
 
         <Section title="1. Who we are">
@@ -28,8 +28,8 @@ export default function PrivacyPolicyPage() {
           </p>
           <p>
             Questions about this policy or your personal data can be sent to{" "}
-            <a href="mailto:privacy@boojumgames.com" style={linkStyle}>
-              privacy@boojumgames.com
+            <a href="mailto:boojumgames@gmail.com" style={linkStyle}>
+              boojumgames@gmail.com
             </a>
             .
           </p>
@@ -204,8 +204,8 @@ export default function PrivacyPolicyPage() {
             , or in Dashboard → Account Details. You can also
             report player-generated chat, forum posts, and other content from the
             relevant screen. To exercise any of these rights, email{" "}
-            <a href="mailto:privacy@boojumgames.com" style={linkStyle}>
-              privacy@boojumgames.com
+            <a href="mailto:boojumgames@gmail.com" style={linkStyle}>
+              boojumgames@gmail.com
             </a>
             . We will respond within 30 days. You also have the right to lodge a
             complaint with your national data protection authority (e.g.{" "}
