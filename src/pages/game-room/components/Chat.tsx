@@ -203,43 +203,47 @@ export function Chat({ messages, connectionState, onSendMessage, onReconnect, sh
               key={idx}
               className={`chat-message${isDecisionLine ? ' chat-message-bot-trace-decision' : ''}`}
             >
-              <span
-                className="chat-user"
-                style={isDecisionLine ? { color: '#A9A9A9', fontStyle: 'italic' } : userStyle}
-              >
-                {isDecisionLine && msg.eventLabel
-                  ? `${msg.eventLabel} · ${msg.user}:`
-                  : `${msg.user}:`}
-              </span>
-              {containsHTML ? (
+              <div className="chat-message-body">
                 <span
-                  className="chat-text"
-                  style={
-                    isDecisionLine || isGuest
-                      ? { color: '#A9A9A9', fontStyle: 'italic' }
-                      : {}
-                  }
-                  dangerouslySetInnerHTML={{ __html: displayMessage }}
-                />
-              ) : (
-                <span
-                  className="chat-text"
-                  style={
-                    isDecisionLine || isGuest
-                      ? { color: '#A9A9A9', fontStyle: 'italic' }
-                      : {}
-                  }
+                  className="chat-user"
+                  style={isDecisionLine ? { color: '#A9A9A9', fontStyle: 'italic' } : userStyle}
                 >
-                  {displayMessage}
+                  {isDecisionLine && msg.eventLabel
+                    ? `${msg.eventLabel} · ${msg.user}:`
+                    : `${msg.user}:`}
                 </span>
-              )}
-              {showTrace && msg.traceId ? <TraceLink traceId={msg.traceId} /> : null}
+                {containsHTML ? (
+                  <span
+                    className="chat-text"
+                    style={
+                      isDecisionLine || isGuest
+                        ? { color: '#A9A9A9', fontStyle: 'italic' }
+                        : {}
+                    }
+                    dangerouslySetInnerHTML={{ __html: displayMessage }}
+                  />
+                ) : (
+                  <span
+                    className="chat-text"
+                    style={
+                      isDecisionLine || isGuest
+                        ? { color: '#A9A9A9', fontStyle: 'italic' }
+                        : {}
+                    }
+                  >
+                    {displayMessage}
+                  </span>
+                )}
+                {showTrace && msg.traceId ? <TraceLink traceId={msg.traceId} /> : null}
+              </div>
               {!isGuest && !msg.isBot ? (
-                <ReportContentButton
-                  contentType="chat"
-                  reportedUsername={msg.user}
-                  snippet={msg.message}
-                />
+                <div className="chat-message-actions">
+                  <ReportContentButton
+                    contentType="chat"
+                    reportedUsername={msg.user}
+                    snippet={msg.message}
+                  />
+                </div>
               ) : null}
             </div>
           );
