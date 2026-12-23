@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import './LoginPage.css';
 
@@ -10,6 +10,10 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = searchParams.get('next');
+  const afterLoginPath =
+    nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,7 +22,7 @@ const LoginPage = () => {
 
     try {
       await login(username, password);
-      navigate('/');
+      navigate(afterLoginPath);
     } catch (err: any) {
       setError(err.response?.data?.error || err.response?.data?.detail || 'Login failed. Please try again.');
     } finally {
@@ -38,7 +42,7 @@ const LoginPage = () => {
         navigate('/google-username');
       } else {
         // User already exists, login complete
-        navigate('/');
+        navigate(afterLoginPath);
       }
     } catch (err: any) {
       setError(err.response?.data?.error || err.response?.data?.detail || 'Google login failed. Please try again.');

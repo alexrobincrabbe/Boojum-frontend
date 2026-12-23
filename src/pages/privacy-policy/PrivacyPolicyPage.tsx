@@ -197,7 +197,11 @@ export default function PrivacyPolicyPage() {
             </li>
           </ul>
           <p>
-            You can delete your account in Dashboard → Account Details. You can also
+            You can delete your account at{" "}
+            <a href="/delete-account" style={linkStyle}>
+              boojumgames.com/delete-account
+            </a>
+            , or in Dashboard → Account Details. You can also
             report player-generated chat, forum posts, and other content from the
             relevant screen. To exercise any of these rights, email{" "}
             <a href="mailto:privacy@boojumgames.com" style={linkStyle}>
