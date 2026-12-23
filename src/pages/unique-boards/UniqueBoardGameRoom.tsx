@@ -201,7 +201,7 @@ export default function UniqueBoardGameRoom() {
 
           {gameFinished && (
             <div className="unique-board-pending-banner">
-              Your words are saved. Scores stay hidden until this board’s 24-hour window ends, because only words nobody else found will score.
+              Your words are saved. Live standings are on the Unique Board page. Best words stay hidden until this board’s 24-hour window ends.
             </div>
           )}
 

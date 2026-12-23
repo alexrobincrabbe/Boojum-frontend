@@ -234,7 +234,7 @@ export default function UniqueBoardPage({ archiveBoardId }: { archiveBoardId?: n
 
         {!currentBoard.scores_revealed && (
           <div className="unique-board-status-banner">
-            Only words that nobody else found will score. Scores and the leaderboard appear after this board’s 24-hour window ends.
+            Only words that nobody else found will score. Live standings update as players finish. Best words and the solution appear after this board’s 24-hour window ends.
           </div>
         )}
 
@@ -261,7 +261,7 @@ export default function UniqueBoardPage({ archiveBoardId }: { archiveBoardId?: n
         {currentBoard.played && !currentBoard.scores_revealed && (
           <div className="unique-found-words">
             <div className="unique-board-pending-banner">
-              You have played this board. Your found words are below. Scores will be revealed after the 24-hour window.
+              You have played this board. Your found words are below. Best words stay hidden until the 24-hour window ends.
             </div>
             <h2>Your Words</h2>
             <WordLists
@@ -275,8 +275,7 @@ export default function UniqueBoardPage({ archiveBoardId }: { archiveBoardId?: n
           </div>
         )}
 
-        {currentBoard.scores_revealed && (
-          <div className="daily-board-scores-section">
+        <div className="daily-board-scores-section">
             {currentBoard.scores.length > 0 ? (
               <div className="scores-table-container">
                 <table className="scores-table">
@@ -331,12 +330,12 @@ export default function UniqueBoardPage({ archiveBoardId }: { archiveBoardId?: n
                         <td className="score-col">{score.score ?? 0} <span className="score-pts">pts</span></td>
                         <td className="word-col">
                           <div className="best-word-container">
-                            {score.best_word ? (
+                            {currentBoard.scores_revealed && score.best_word ? (
                               <span className="best-word-text">{score.best_word}</span>
                             ) : (
                               <span className="hidden-word">*****</span>
                             )}
-                            {score.best_word_score != null && score.best_word_score !== '' && (
+                            {currentBoard.scores_revealed && score.best_word_score != null && score.best_word_score !== '' && (
                               <span className="best-word-score">
                                 {score.best_word_score}<span className="best-word-score-pts">pts</span>
                               </span>
@@ -347,7 +346,7 @@ export default function UniqueBoardPage({ archiveBoardId }: { archiveBoardId?: n
                         <td className="word-toggle-col">
                           {showBestWord ? (
                             <div className="best-word-container">
-                              {score.best_word ? (
+                              {currentBoard.scores_revealed && score.best_word ? (
                                 <span className="best-word-text">{score.best_word}</span>
                               ) : (
                                 <span className="hidden-word">*****</span>
@@ -365,8 +364,7 @@ export default function UniqueBoardPage({ archiveBoardId }: { archiveBoardId?: n
             ) : (
               <div className="no-scores">No scores yet</div>
             )}
-          </div>
-        )}
+        </div>
 
         {currentBoard.scores_revealed && currentBoard.board_letters && currentBoard.words_by_length && (
           <div className="daily-board-solution">
