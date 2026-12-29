@@ -170,11 +170,78 @@ interface PointsStarBadgeProps {
   children: ReactNode;
 }
 
-function badgeKind(tier: string): 'star' | 'moon' | 'sun' | 'glitter-star' {
-  if (tier === 'sun') return 'sun';
+const GALAXY_TIERS = new Set(['silver_galaxy', 'gold_galaxy', 'ruby_galaxy']);
+const TRISTAR_TIERS = new Set(['silver_tristar', 'gold_tristar', 'ruby_tristar', 'mixed_tristar']);
+const OUTSET_KINDS = new Set(['moon', 'sun', 'galaxy', 'tristar', 'orb']);
+
+type BadgeKind = 'star' | 'moon' | 'sun' | 'glitter-star' | 'galaxy' | 'tristar' | 'orb';
+
+function badgeKind(tier: string): BadgeKind {
+  if (tier === 'sun' || tier === 'ruby_sun') return 'sun';
+  if (GALAXY_TIERS.has(tier)) return 'galaxy';
+  if (TRISTAR_TIERS.has(tier)) return 'tristar';
+  if (tier === 'gold_orb') return 'orb';
   if (MOON_TIERS.has(tier)) return 'moon';
   if (tier === 'crimson') return 'glitter-star';
   return 'star';
+}
+
+const SUN_PALETTES = {
+  sun: {
+    disk: ['#fffef8', '#ffe27a', '#f6c445', '#e09412'],
+    ray: ['#fff6d0', '#f0b429'],
+    aura: 'points-badge-aura--sun',
+  },
+  ruby_sun: {
+    disk: ['#fff5f7', '#ffb3c1', '#f43f5e', '#9f1239'],
+    ray: ['#fecdd3', '#e11d48'],
+    aura: 'points-badge-aura--ruby-sun',
+  },
+} as const;
+
+const GALAXY_PALETTES = {
+  silver_galaxy: {
+    disk: '#1b2233',
+    haze: '#dbe4f5',
+    arm: '#f4f7ff',
+    armAlt: '#9aa8c7',
+    core: ['#ffffff', '#d7deee', '#8b97b3'],
+    spark: '#ffffff',
+  },
+  gold_galaxy: {
+    disk: '#3a2a08',
+    haze: '#ffe7a3',
+    arm: '#fff4c8',
+    armAlt: '#e0b03a',
+    core: ['#fffef6', '#ffe27a', '#d4a017'],
+    spark: '#fff6d0',
+  },
+  ruby_galaxy: {
+    disk: '#3a0d18',
+    haze: '#ffb3c4',
+    arm: '#ffd0da',
+    armAlt: '#e11d48',
+    core: ['#fff1f4', '#fb7185', '#9f1239'],
+    spark: '#ffe4ea',
+  },
+} as const;
+
+const TRISTAR_FILLS: Record<string, [string, string, string]> = {
+  silver_tristar: ['#f4f4fa', '#d5d5e4', '#f4f4fa'],
+  gold_tristar: ['#ffe27a', '#f0c94a', '#ffe27a'],
+  ruby_tristar: ['#fb7185', '#e11d48', '#fb7185'],
+  mixed_tristar: ['#f4f4fa', '#f0c94a', '#e11d48'],
+};
+
+function galaxySpiral(phase: number, turns = 1.15, startR = 1.6, endR = 8.6, steps = 26): string {
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const angle = phase + t * turns * Math.PI * 2;
+    const radius = startR + (endR - startR) * t;
+    pts.push(`${(12 + Math.cos(angle) * radius).toFixed(2)},${(12 + Math.sin(angle) * radius).toFixed(2)}`);
+  }
+  return `M${pts.join('L')}`;
 }
 
 function Sparkle({ x, y, scale, delay }: { x: number; y: number; scale: number; delay: string }) {
@@ -387,16 +454,19 @@ function CrimsonStarBadge({
 }
 
 function SunBadge({
+  tier,
   iconSize,
   gradientId,
   className,
   style,
 }: {
+  tier: string;
   iconSize: number;
   gradientId: string;
   className: string;
   style: CSSProperties;
 }) {
+  const palette = SUN_PALETTES[tier as keyof typeof SUN_PALETTES] ?? SUN_PALETTES.sun;
   const diskId = `sun-disk-${gradientId}`;
   const rayId = `sun-ray-${gradientId}`;
 
@@ -412,17 +482,17 @@ function SunBadge({
     >
       <defs>
         <radialGradient id={diskId} cx="38%" cy="34%" r="72%">
-          <stop offset="0%" stopColor="#fffef8" />
-          <stop offset="28%" stopColor="#ffe27a" />
-          <stop offset="64%" stopColor="#f6c445" />
-          <stop offset="100%" stopColor="#e09412" />
+          <stop offset="0%" stopColor={palette.disk[0]} />
+          <stop offset="28%" stopColor={palette.disk[1]} />
+          <stop offset="64%" stopColor={palette.disk[2]} />
+          <stop offset="100%" stopColor={palette.disk[3]} />
         </radialGradient>
         <linearGradient id={rayId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fff6d0" />
-          <stop offset="100%" stopColor="#f0b429" />
+          <stop offset="0%" stopColor={palette.ray[0]} />
+          <stop offset="100%" stopColor={palette.ray[1]} />
         </linearGradient>
       </defs>
-      <circle className="points-badge-aura points-badge-aura--sun" cx="12" cy="12" r="7.4" />
+      <circle className={`points-badge-aura ${palette.aura}`} cx="12" cy="12" r="7.4" />
       <g className="points-sun-rays" fill={`url(#${rayId})`}>
         {Array.from({ length: 8 }, (_, index) => (
           <rect
@@ -442,6 +512,166 @@ function SunBadge({
   );
 }
 
+function GalaxyBadge({
+  tier,
+  iconSize,
+  gradientId,
+  className,
+  style,
+}: {
+  tier: string;
+  iconSize: number;
+  gradientId: string;
+  className: string;
+  style: CSSProperties;
+}) {
+  const palette = GALAXY_PALETTES[tier as keyof typeof GALAXY_PALETTES] ?? GALAXY_PALETTES.silver_galaxy;
+  const coreId = `galaxy-core-${gradientId}`;
+  const hazeId = `galaxy-haze-${gradientId}`;
+
+  return (
+    <svg
+      className={className}
+      width={iconSize}
+      height={iconSize}
+      viewBox="0 0 24 24"
+      overflow="visible"
+      aria-hidden="true"
+      style={style}
+    >
+      <defs>
+        <radialGradient id={hazeId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={palette.haze} stopOpacity="0.95" />
+          <stop offset="70%" stopColor={palette.armAlt} stopOpacity="0.35" />
+          <stop offset="100%" stopColor={palette.armAlt} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={coreId} cx="42%" cy="40%" r="70%">
+          <stop offset="0%" stopColor={palette.core[0]} />
+          <stop offset="55%" stopColor={palette.core[1]} />
+          <stop offset="100%" stopColor={palette.core[2]} />
+        </radialGradient>
+      </defs>
+      <circle cx="12" cy="12" r="10.4" fill={palette.disk} />
+      <circle cx="12" cy="12" r="10.4" fill={`url(#${hazeId})`} opacity="0.45" />
+      <g className="points-galaxy-spin">
+        <path
+          d={galaxySpiral(0.2)}
+          fill="none"
+          stroke={palette.arm}
+          strokeWidth="2.55"
+          strokeLinecap="round"
+        />
+        <path
+          d={galaxySpiral(0.2 + Math.PI)}
+          fill="none"
+          stroke={palette.armAlt}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="19.4" cy="8.1" r="0.55" fill={palette.spark} />
+        <circle cx="5.2" cy="15.6" r="0.48" fill={palette.arm} />
+        <circle cx="16.6" cy="18.1" r="0.4" fill={palette.spark} />
+        <circle cx="7.4" cy="6.8" r="0.36" fill={palette.spark} />
+      </g>
+      <circle cx="12" cy="12" r="2.7" fill={`url(#${coreId})`} />
+    </svg>
+  );
+}
+
+function TristarBadge({
+  tier,
+  iconSize,
+  className,
+  style,
+}: {
+  tier: string;
+  iconSize: number;
+  className: string;
+  style: CSSProperties;
+}) {
+  const fills = TRISTAR_FILLS[tier] ?? TRISTAR_FILLS.silver_tristar;
+  const stars = [
+    { x: 12, y: 5.5, fill: fills[0] },
+    { x: 5.7, y: 16.6, fill: fills[1] },
+    { x: 18.3, y: 16.6, fill: fills[2] },
+  ];
+
+  return (
+    <svg
+      className={className}
+      width={iconSize}
+      height={iconSize}
+      viewBox="0 0 24 24"
+      overflow="visible"
+      aria-hidden="true"
+      style={style}
+    >
+      <g className="points-tristar-spin">
+        {stars.map((star) => (
+          <path
+            key={`${star.x}-${star.y}`}
+            d={STAR_PATH}
+            fill={star.fill}
+            transform={`translate(${star.x} ${star.y}) scale(0.50) translate(-12 -12)`}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function GoldOrbBadge({
+  iconSize,
+  gradientId,
+  className,
+  style,
+}: {
+  iconSize: number;
+  gradientId: string;
+  className: string;
+  style: CSSProperties;
+}) {
+  const orbId = `orb-fill-${gradientId}`;
+  const sparks = [0, 45, 90, 135, 180, 225, 270, 315];
+
+  return (
+    <svg
+      className={className}
+      width={iconSize}
+      height={iconSize}
+      viewBox="0 0 24 24"
+      overflow="visible"
+      aria-hidden="true"
+      style={style}
+    >
+      <defs>
+        <radialGradient id={orbId} cx="38%" cy="34%" r="72%">
+          <stop offset="0%" stopColor="#fffef8" />
+          <stop offset="42%" stopColor="#ffe27a" />
+          <stop offset="100%" stopColor="#d49412" />
+        </radialGradient>
+      </defs>
+      <circle className="points-badge-aura points-badge-aura--sun" cx="12" cy="12" r="8.6" />
+      <g className="points-orb-pulse">
+        <circle cx="12" cy="12" r="6.5" fill={`url(#${orbId})`} />
+        <circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff4c4" strokeWidth="0.7" opacity="0.9" />
+        <circle cx="10.1" cy="10" r="1.6" fill="#fff" opacity="0.82" />
+      </g>
+      <g className="points-orb-sparks">
+        {sparks.map((angle) => (
+          <path
+            key={angle}
+            className="points-moon-sparkle"
+            transform={`rotate(${angle} 12 12) translate(12 3.15) scale(1.35)`}
+            d="M0 -1.15 L0.32 -0.32 L1.15 0 L0.32 0.32 L0 1.15 L-0.32 0.32 L-1.15 0 L-0.32 -0.32 Z"
+            fill="#fff8e8"
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 export function PointsStarBadge({ tier, size = 30, linkable = false, children }: PointsStarBadgeProps) {
   const gradientId = useId().replace(/:/g, '');
 
@@ -451,7 +681,18 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
 
   const kind = badgeKind(tier);
   const color = POINTS_STAR_COLORS[tier] || POINTS_STAR_COLORS.white;
-  const scale = kind === 'sun' ? 0.62 : kind === 'moon' ? 0.6 : kind === 'glitter-star' ? 0.5 : 0.42;
+  const scale =
+    kind === 'sun'
+      ? 0.62
+      : kind === 'galaxy' || kind === 'orb'
+        ? 0.74
+        : kind === 'tristar'
+          ? 0.78
+        : kind === 'moon'
+          ? 0.6
+          : kind === 'glitter-star'
+            ? 0.5
+            : 0.42;
   const iconSize = Math.max(10, Math.round(size * scale));
   const style = {
     '--points-star-color': color,
@@ -462,13 +703,21 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
   } as CSSProperties;
   const className = [
     'points-star-badge',
-    kind === 'moon' || kind === 'sun' || kind === 'glitter-star' ? `points-star-badge--${kind === 'glitter-star' ? 'crimson' : kind}` : '',
+    kind === 'moon' || kind === 'sun' || kind === 'glitter-star' || kind === 'galaxy' || kind === 'tristar' || kind === 'orb'
+      ? `points-star-badge--${kind === 'glitter-star' ? 'crimson' : kind}`
+      : '',
     kind !== 'star' ? `points-star-badge--${tier}` : '',
   ].filter(Boolean).join(' ');
 
   let icon: ReactNode;
   if (kind === 'sun') {
-    icon = <SunBadge iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
+    icon = <SunBadge tier={tier} iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
+  } else if (kind === 'galaxy') {
+    icon = <GalaxyBadge tier={tier} iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
+  } else if (kind === 'tristar') {
+    icon = <TristarBadge tier={tier} iconSize={iconSize} className={className} style={style} />;
+  } else if (kind === 'orb') {
+    icon = <GoldOrbBadge iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
   } else if (kind === 'moon') {
     icon = <MoonBadge tier={tier} iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
   } else if (kind === 'glitter-star') {
@@ -489,7 +738,7 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
   const wrapClass = [
     'points-star-badge-wrap',
     linkable ? 'points-star-badge-wrap--linkable' : '',
-    kind === 'moon' || kind === 'sun' ? 'points-star-badge-wrap--outset' : '',
+    OUTSET_KINDS.has(kind) ? 'points-star-badge-wrap--outset' : '',
   ].filter(Boolean).join(' ');
 
   return (
