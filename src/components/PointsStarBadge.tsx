@@ -177,7 +177,7 @@ const OUTSET_KINDS = new Set(['moon', 'sun', 'galaxy', 'tristar', 'orb', 'rabbit
 type BadgeKind = 'star' | 'moon' | 'sun' | 'glitter-star' | 'galaxy' | 'tristar' | 'orb' | 'rabbit';
 
 function badgeKind(tier: string): BadgeKind {
-  if (tier === 'sun' || tier === 'ruby_sun') return 'sun';
+  if (tier === 'sun') return 'sun';
   if (GALAXY_TIERS.has(tier)) return 'galaxy';
   if (TRISTAR_TIERS.has(tier)) return 'tristar';
   if (tier === 'gold_orb') return 'orb';
@@ -192,11 +192,6 @@ const SUN_PALETTES = {
     disk: ['#fffef8', '#ffe27a', '#f6c445', '#e09412'],
     ray: ['#fff6d0', '#f0b429'],
     aura: 'points-badge-aura--sun',
-  },
-  ruby_sun: {
-    disk: ['#fff5f7', '#ffb3c1', '#f43f5e', '#9f1239'],
-    ray: ['#fecdd3', '#e11d48'],
-    aura: 'points-badge-aura--ruby-sun',
   },
 } as const;
 

@@ -86,27 +86,10 @@
     drop-shadow(0 0 11px rgba(255, 150, 20, 0.75));
 }
 
-.points-star-badge--ruby_sun {
-  filter:
-    drop-shadow(0 0 1px #000)
-    drop-shadow(0 0 2px #ffd0da)
-    drop-shadow(0 0 6px rgba(244, 63, 94, 0.98))
-    drop-shadow(0 0 11px rgba(159, 18, 57, 0.8));
-}
-
-.points-star-badge--silver_galaxy {
-  filter:
-    drop-shadow(0 0 1px #000)
-    drop-shadow(0 0 3px rgba(255, 255, 255, 0.8))
-    drop-shadow(0 0 8px rgba(154, 168, 199, 0.85));
-}
-
-.points-star-badge--gold_galaxy {
-  filter:
-    drop-shadow(0 0 1px #000)
-    drop-shadow(0 0 3px #fff4c4)
-    drop-shadow(0 0 8px rgba(245, 180, 40, 0.95))
-    drop-shadow(0 0 13px rgba(255, 150, 20, 0.7));
+.points-star-badge--silver_galaxy,
+.points-star-badge--gold_galaxy,
+.points-star-badge--ruby_galaxy {
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
 }
 
 .points-star-badge--gold_orb,
@@ -116,13 +99,6 @@
     drop-shadow(0 0 3px #ffffff)
     drop-shadow(0 0 8px rgba(255, 255, 255, 0.95))
     drop-shadow(0 0 13px rgba(210, 224, 255, 0.75));
-}
-
-.points-star-badge--ruby_galaxy {
-  filter:
-    drop-shadow(0 0 1px #000)
-    drop-shadow(0 0 3px #ffd0da)
-    drop-shadow(0 0 8px rgba(225, 29, 72, 0.95));
 }
 
 .points-star-badge--silver_tristar {
@@ -173,12 +149,6 @@
 .points-badge-aura--orb {
   fill: #ffffff;
   opacity: 0.9;
-  filter: blur(var(--points-aura-blur, 3px));
-}
-
-.points-badge-aura--ruby-sun {
-  fill: #fb7185;
-  opacity: 0.85;
   filter: blur(var(--points-aura-blur, 3px));
 }
 
@@ -332,8 +302,7 @@
     drop-shadow(0 0 14px rgba(109, 40, 217, 0.95));
 }
 
-.points-star-badge-link:hover .points-star-badge--sun,
-.points-star-badge-link:hover .points-star-badge--gold_galaxy {
+.points-star-badge-link:hover .points-star-badge--sun {
   filter:
     drop-shadow(0 0 1px #000)
     drop-shadow(0 0 4px #fff7d6)
@@ -350,16 +319,12 @@
     drop-shadow(0 0 16px rgba(210, 224, 255, 0.9));
 }
 
-.points-star-badge-link:hover .points-star-badge--ruby_sun,
+.points-star-badge-link:hover .points-star-badge--silver_galaxy,
+.points-star-badge-link:hover .points-star-badge--gold_galaxy,
 .points-star-badge-link:hover .points-star-badge--ruby_galaxy {
-  filter:
-    drop-shadow(0 0 1px #000)
-    drop-shadow(0 0 4px #ffe4ea)
-    drop-shadow(0 0 9px rgba(251, 113, 133, 1))
-    drop-shadow(0 0 16px rgba(190, 18, 60, 0.9));
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(255, 255, 255, 0.4));
 }
 
-.points-star-badge-link:hover .points-star-badge--silver_galaxy,
 .points-star-badge-link:hover .points-star-badge--silver_tristar {
   filter:
     drop-shadow(0 0 1px #000)

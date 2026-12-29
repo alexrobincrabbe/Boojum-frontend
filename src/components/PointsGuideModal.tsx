@@ -282,7 +282,7 @@ export function PointsGuideModal({ isOpen, onClose }: PointsGuideModalProps) {
             <h4>All-time badges</h4>
             <ul className="points-guide-rules">
               <li>Stars from 0 to 75,000, then moons from 100,000.</li>
-              <li>Golden sun at 200,000, ruby sun at 250,000.</li>
+              <li>Golden sun at 200,000.</li>
               <li>Silver, golden, and ruby galaxies at 300,000 / 350,000 / 400,000.</li>
               <li>Three rotating silver, golden, and ruby stars at 500,000 / 600,000 / 700,000.</li>
               <li>A green, yellow, and pink star together at 800,000.</li>
