@@ -203,6 +203,12 @@
   animation: points-rabbit-float 3.4s ease-in-out infinite;
 }
 
+.points-star-badge--planet .points-planet-ring-spin {
+  fill: none !important;
+  stroke: var(--planet-ring-sheen, #fff) !important;
+  animation: points-planet-ring-spin 2.6s linear infinite;
+}
+
 @keyframes points-aura-pulse {
   0%, 100% { opacity: 0.4; }
   50% { opacity: 1; }
@@ -248,6 +254,10 @@
   25% { transform: translate(0.85px, -0.7px) rotate(2deg); }
   50% { transform: translate(0.1px, -1.45px) rotate(3deg); }
   75% { transform: translate(-0.8px, -0.55px) rotate(-1deg); }
+}
+
+@keyframes points-planet-ring-spin {
+  to { stroke-dashoffset: -39; }
 }
 
 .points-star-badge-link {
@@ -362,7 +372,8 @@
   .points-tristar-spin,
   .points-orb-sparks,
   .points-orb-pulse,
-  .points-rabbit-float {
+  .points-rabbit-float,
+  .points-star-badge--planet .points-planet-ring-spin {
     animation: none;
   }
 

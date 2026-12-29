@@ -200,18 +200,25 @@ const PLANET_PALETTES = {
     planet: ['#ffffff', '#eceef6', '#c5cad8', '#8b91a3'],
     ring: '#f5ce45',
     ringShade: '#d4a82e',
+    sheen: '#fff6c8',
   },
   gold_galaxy: {
     planet: ['#fffceb', '#ffe27a', '#e0b03a', '#a67c1a'],
     ring: '#ff5596',
     ringShade: '#d63d78',
+    sheen: '#ffe4f0',
   },
   ruby_galaxy: {
     planet: ['#ffe4ee', '#ff8fb3', '#ff5596', '#c2185b'],
     ring: '#5e4cb0',
     ringShade: '#43358a',
+    sheen: '#efe8ff',
   },
 } as const;
+
+const PLANET_RING_RX = 8.82;
+const PLANET_RING_RY = 2.85;
+const PLANET_RING_DASH = '4.4 15.1';
 
 function planetRingPath(): string {
   return [
@@ -515,9 +522,42 @@ function PlanetBadge({
   const palette = PLANET_PALETTES[tier as keyof typeof PLANET_PALETTES] ?? PLANET_PALETTES.silver_galaxy;
   const planetId = `planet-${gradientId}`;
   const ringId = `planet-ring-${gradientId}`;
+  const glowId = `planet-glow-${gradientId}`;
   const backClipId = `planet-back-${gradientId}`;
   const frontClipId = `planet-front-${gradientId}`;
   const ringPath = planetRingPath();
+  const badgeStyle = {
+    ...style,
+    '--planet-ring-sheen': palette.sheen,
+  } as CSSProperties;
+
+  const ringHalf = (clipId: string) => (
+    <>
+      <path
+        d={ringPath}
+        fill={palette.ring}
+        fillRule="evenodd"
+        opacity="0.9"
+        filter={`url(#${glowId})`}
+        clipPath={`url(#${clipId})`}
+      />
+      <path d={ringPath} fill={`url(#${ringId})`} fillRule="evenodd" clipPath={`url(#${clipId})`} />
+      <ellipse
+        className="points-planet-ring-spin"
+        cx="12"
+        cy="12"
+        rx={PLANET_RING_RX}
+        ry={PLANET_RING_RY}
+        fill="none"
+        stroke={palette.sheen}
+        strokeWidth="1.25"
+        opacity="0.88"
+        strokeLinecap="round"
+        strokeDasharray={PLANET_RING_DASH}
+        clipPath={`url(#${clipId})`}
+      />
+    </>
+  );
 
   return (
     <svg
@@ -527,7 +567,7 @@ function PlanetBadge({
       viewBox="0 0 24 24"
       overflow="visible"
       aria-hidden="true"
-      style={style}
+      style={badgeStyle}
     >
       <defs>
         <radialGradient id={planetId} cx="36%" cy="32%" r="72%">
@@ -541,6 +581,10 @@ function PlanetBadge({
           <stop offset="45%" stopColor={palette.ring} />
           <stop offset="100%" stopColor={palette.ringShade} />
         </linearGradient>
+        <filter id={glowId} x="-60%" y="-120%" width="220%" height="340%" colorInterpolationFilters="sRGB">
+          <feDropShadow dx="0" dy="0" stdDeviation="0.7" floodColor={palette.ring} floodOpacity="0.95" />
+          <feDropShadow dx="0" dy="0" stdDeviation="1.35" floodColor={palette.ring} floodOpacity="0.7" />
+        </filter>
         <clipPath id={backClipId}>
           <rect x="0" y="0" width="24" height="12.15" />
         </clipPath>
@@ -549,12 +593,12 @@ function PlanetBadge({
         </clipPath>
       </defs>
       <g transform="rotate(-24 12 12)">
-        <path d={ringPath} fill={`url(#${ringId})`} fillRule="evenodd" clipPath={`url(#${backClipId})`} />
+        {ringHalf(backClipId)}
       </g>
       <circle cx="12" cy="12" r="6.15" fill={`url(#${planetId})`} />
       <circle cx="10.15" cy="10.05" r="1.45" fill="#fff" opacity="0.55" />
       <g transform="rotate(-24 12 12)">
-        <path d={ringPath} fill={`url(#${ringId})`} fillRule="evenodd" clipPath={`url(#${frontClipId})`} />
+        {ringHalf(frontClipId)}
       </g>
     </svg>
   );
