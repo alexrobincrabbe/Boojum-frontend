@@ -172,15 +172,16 @@ interface PointsStarBadgeProps {
 
 const GALAXY_TIERS = new Set(['silver_galaxy', 'gold_galaxy', 'ruby_galaxy']);
 const TRISTAR_TIERS = new Set(['silver_tristar', 'gold_tristar', 'ruby_tristar', 'mixed_tristar']);
-const OUTSET_KINDS = new Set(['moon', 'sun', 'galaxy', 'tristar', 'orb']);
+const OUTSET_KINDS = new Set(['moon', 'sun', 'galaxy', 'tristar', 'orb', 'rabbit']);
 
-type BadgeKind = 'star' | 'moon' | 'sun' | 'glitter-star' | 'galaxy' | 'tristar' | 'orb';
+type BadgeKind = 'star' | 'moon' | 'sun' | 'glitter-star' | 'galaxy' | 'tristar' | 'orb' | 'rabbit';
 
 function badgeKind(tier: string): BadgeKind {
   if (tier === 'sun' || tier === 'ruby_sun') return 'sun';
   if (GALAXY_TIERS.has(tier)) return 'galaxy';
   if (TRISTAR_TIERS.has(tier)) return 'tristar';
   if (tier === 'gold_orb') return 'orb';
+  if (tier === 'white_rabbit') return 'rabbit';
   if (MOON_TIERS.has(tier)) return 'moon';
   if (tier === 'crimson') return 'glitter-star';
   return 'star';
@@ -620,6 +621,57 @@ function TristarBadge({
   );
 }
 
+function RabbitBadge({
+  iconSize,
+  className,
+  style,
+}: {
+  iconSize: number;
+  className: string;
+  style: CSSProperties;
+}) {
+  return (
+    <svg
+      className={className}
+      width={iconSize}
+      height={iconSize}
+      viewBox="0 0 24 24"
+      overflow="visible"
+      aria-hidden="true"
+      style={style}
+    >
+      <circle className="points-badge-aura points-badge-aura--orb" cx="12" cy="12" r="8.4" />
+      <g className="points-rabbit-run">
+        <ellipse cx="4.55" cy="12.15" rx="1.95" ry="1.8" fill="#ffffff" />
+        <path
+          d="M6.6 14.9c-2.4.2-4.6-.4-5.5-1.6.8 1.8 3.1 2.8 5.3 2.3 1.2-.3 2-.1 2.4.8-.4-1.3-1.1-1.7-2.2-1.5z"
+          fill="#eef2fb"
+        />
+        <path
+          d="M8.4 15.4c-.3 1.9-.2 3.6-1.3 4.6 1.7.4 3.2-.9 3.4-2.8.1-1.2-.5-2.2-1.4-2.6z"
+          fill="#ffffff"
+        />
+        <ellipse cx="11.1" cy="13.05" rx="5.55" ry="3.35" transform="rotate(-20 11.1 13.05)" fill="#ffffff" />
+        <path
+          d="M14.7 14.2c2.1.2 3.9 1.5 4.2 3.1-1.4.6-3.2-.2-4.3-1.6-.6-.8-.5-1.5.1-1.5z"
+          fill="#eef2fb"
+        />
+        <path
+          d="M15.5 15.3c1.3 1.4 1.8 3.2 1 4.4-1.2.3-2.6-1.3-2.9-3 .7-.4 1.4-.9 1.9-1.4z"
+          fill="#ffffff"
+        />
+        <ellipse cx="12.55" cy="4.05" rx="1.28" ry="4.15" transform="rotate(-34 12.55 4.05)" fill="#ffffff" />
+        <ellipse cx="15.35" cy="3.55" rx="1.18" ry="4.35" transform="rotate(-8 15.35 3.55)" fill="#ffffff" />
+        <ellipse cx="12.6" cy="4.25" rx="0.55" ry="2.75" transform="rotate(-34 12.6 4.25)" fill="#ffd0dc" />
+        <ellipse cx="15.35" cy="3.8" rx="0.5" ry="2.9" transform="rotate(-8 15.35 3.8)" fill="#ffd0dc" />
+        <circle cx="16.85" cy="9.15" r="3.25" fill="#ffffff" />
+        <circle cx="18.05" cy="8.7" r="0.52" fill="#2a2438" />
+        <circle cx="19.55" cy="10.05" r="0.42" fill="#ff8fb3" />
+      </g>
+    </svg>
+  );
+}
+
 function GoldOrbBadge({
   iconSize,
   gradientId,
@@ -633,6 +685,7 @@ function GoldOrbBadge({
 }) {
   const orbId = `orb-fill-${gradientId}`;
   const sparks = [0, 45, 90, 135, 180, 225, 270, 315];
+  const sparkColors = ['#f5ce45', '#33c15b', '#ff5596', '#5e4cb0'];
 
   return (
     <svg
@@ -646,25 +699,25 @@ function GoldOrbBadge({
     >
       <defs>
         <radialGradient id={orbId} cx="38%" cy="34%" r="72%">
-          <stop offset="0%" stopColor="#fffef8" />
-          <stop offset="42%" stopColor="#ffe27a" />
-          <stop offset="100%" stopColor="#d49412" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="42%" stopColor="#f4f7ff" />
+          <stop offset="100%" stopColor="#c5d0e6" />
         </radialGradient>
       </defs>
-      <circle className="points-badge-aura points-badge-aura--sun" cx="12" cy="12" r="8.6" />
+      <circle className="points-badge-aura points-badge-aura--orb" cx="12" cy="12" r="8.6" />
       <g className="points-orb-pulse">
         <circle cx="12" cy="12" r="6.5" fill={`url(#${orbId})`} />
-        <circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff4c4" strokeWidth="0.7" opacity="0.9" />
-        <circle cx="10.1" cy="10" r="1.6" fill="#fff" opacity="0.82" />
+        <circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffffff" strokeWidth="0.7" opacity="0.95" />
+        <circle cx="10.1" cy="10" r="1.6" fill="#fff" opacity="0.9" />
       </g>
       <g className="points-orb-sparks">
-        {sparks.map((angle) => (
+        {sparks.map((angle, index) => (
           <path
             key={angle}
             className="points-moon-sparkle"
             transform={`rotate(${angle} 12 12) translate(12 3.15) scale(1.35)`}
             d="M0 -1.15 L0.32 -0.32 L1.15 0 L0.32 0.32 L0 1.15 L-0.32 0.32 L-1.15 0 L-0.32 -0.32 Z"
-            fill="#fff8e8"
+            fill={sparkColors[index % sparkColors.length]}
           />
         ))}
       </g>
@@ -684,15 +737,15 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
   const scale =
     kind === 'sun'
       ? 0.62
-      : kind === 'galaxy' || kind === 'orb'
-        ? 0.74
+      : kind === 'galaxy' || kind === 'orb' || kind === 'rabbit'
+        ? 0.76
         : kind === 'tristar'
           ? 0.78
-        : kind === 'moon'
-          ? 0.6
-          : kind === 'glitter-star'
-            ? 0.5
-            : 0.42;
+          : kind === 'moon'
+            ? 0.6
+            : kind === 'glitter-star'
+              ? 0.5
+              : 0.42;
   const iconSize = Math.max(10, Math.round(size * scale));
   const style = {
     '--points-star-color': color,
@@ -703,7 +756,7 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
   } as CSSProperties;
   const className = [
     'points-star-badge',
-    kind === 'moon' || kind === 'sun' || kind === 'glitter-star' || kind === 'galaxy' || kind === 'tristar' || kind === 'orb'
+    kind === 'moon' || kind === 'sun' || kind === 'glitter-star' || kind === 'galaxy' || kind === 'tristar' || kind === 'orb' || kind === 'rabbit'
       ? `points-star-badge--${kind === 'glitter-star' ? 'crimson' : kind}`
       : '',
     kind !== 'star' ? `points-star-badge--${tier}` : '',
@@ -718,6 +771,8 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
     icon = <TristarBadge tier={tier} iconSize={iconSize} className={className} style={style} />;
   } else if (kind === 'orb') {
     icon = <GoldOrbBadge iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
+  } else if (kind === 'rabbit') {
+    icon = <RabbitBadge iconSize={iconSize} className={className} style={style} />;
   } else if (kind === 'moon') {
     icon = <MoonBadge tier={tier} iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
   } else if (kind === 'glitter-star') {
