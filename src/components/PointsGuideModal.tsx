@@ -283,11 +283,11 @@ export function PointsGuideModal({ isOpen, onClose }: PointsGuideModalProps) {
             <ul className="points-guide-rules">
               <li>Stars from 0 to 75,000, then moons from 100,000.</li>
               <li>Golden sun at 200,000.</li>
-              <li>Silver, golden, and ruby galaxies at 300,000 / 350,000 / 400,000.</li>
+              <li>A silver planet with a gold ring at 300,000, a gold planet with a pink ring at 350,000, and a pink planet with a purple ring at 400,000.</li>
               <li>Three rotating silver, golden, and ruby stars at 500,000 / 600,000 / 700,000.</li>
               <li>A green, yellow, and pink star together at 800,000.</li>
               <li>A pulsating white orb with orbiting sparks at 900,000.</li>
-              <li>A running white rabbit at 1,000,000.</li>
+              <li>A floating white rabbit at 1,000,000.</li>
             </ul>
           </section>
 

@@ -43,7 +43,7 @@
 .points-star-badge--moon,
 .points-star-badge--sun,
 .points-star-badge--crimson,
-.points-star-badge--galaxy,
+.points-star-badge--planet,
 .points-star-badge--tristar,
 .points-star-badge--orb,
 .points-star-badge--rabbit {
@@ -173,7 +173,6 @@
 }
 
 .points-sun-rays,
-.points-galaxy-spin,
 .points-tristar-spin,
 .points-orb-sparks {
   transform-box: view-box;
@@ -182,10 +181,6 @@
 
 .points-sun-rays {
   animation: points-sun-spin 14s linear infinite;
-}
-
-.points-galaxy-spin {
-  animation: points-sun-spin 9s linear infinite;
 }
 
 .points-tristar-spin {
@@ -202,10 +197,10 @@
   animation: points-orb-pulse 1.8s ease-in-out infinite;
 }
 
-.points-rabbit-run {
+.points-rabbit-float {
   transform-box: view-box;
-  transform-origin: 12px 14px;
-  animation: points-rabbit-run 0.52s ease-in-out infinite;
+  transform-origin: 12px 13px;
+  animation: points-rabbit-float 3.4s ease-in-out infinite;
 }
 
 @keyframes points-aura-pulse {
@@ -248,9 +243,11 @@
   50% { transform: scale(1.12); }
 }
 
-@keyframes points-rabbit-run {
-  0%, 100% { transform: translate(0, 0) rotate(-5deg); }
-  50% { transform: translate(0.35px, -1.5px) rotate(4deg); }
+@keyframes points-rabbit-float {
+  0%, 100% { transform: translate(0, 0.45px) rotate(-3deg); }
+  25% { transform: translate(0.85px, -0.7px) rotate(2deg); }
+  50% { transform: translate(0.1px, -1.45px) rotate(3deg); }
+  75% { transform: translate(-0.8px, -0.55px) rotate(-1deg); }
 }
 
 .points-star-badge-link {
@@ -271,7 +268,7 @@
   pointer-events: none;
 }
 
-.points-star-badge-link:hover .points-star-badge:not(.points-star-badge--silver):not(.points-star-badge--gold):not(.points-star-badge--crimson):not(.points-star-badge--red):not(.points-star-badge--violet):not(.points-star-badge--sun):not(.points-star-badge--galaxy):not(.points-star-badge--tristar):not(.points-star-badge--orb):not(.points-star-badge--rabbit) {
+.points-star-badge-link:hover .points-star-badge:not(.points-star-badge--silver):not(.points-star-badge--gold):not(.points-star-badge--crimson):not(.points-star-badge--red):not(.points-star-badge--violet):not(.points-star-badge--sun):not(.points-star-badge--planet):not(.points-star-badge--tristar):not(.points-star-badge--orb):not(.points-star-badge--rabbit) {
   filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
 }
 
@@ -362,11 +359,10 @@
   .points-hex-tile--dark,
   .points-hex-tile--light,
   .points-sun-rays,
-  .points-galaxy-spin,
   .points-tristar-spin,
   .points-orb-sparks,
   .points-orb-pulse,
-  .points-rabbit-run {
+  .points-rabbit-float {
     animation: none;
   }
 

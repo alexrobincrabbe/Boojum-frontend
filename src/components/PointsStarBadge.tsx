@@ -170,15 +170,15 @@ interface PointsStarBadgeProps {
   children: ReactNode;
 }
 
-const GALAXY_TIERS = new Set(['silver_galaxy', 'gold_galaxy', 'ruby_galaxy']);
+const PLANET_TIERS = new Set(['silver_galaxy', 'gold_galaxy', 'ruby_galaxy']);
 const TRISTAR_TIERS = new Set(['silver_tristar', 'gold_tristar', 'ruby_tristar', 'mixed_tristar']);
-const OUTSET_KINDS = new Set(['moon', 'sun', 'galaxy', 'tristar', 'orb', 'rabbit']);
+const OUTSET_KINDS = new Set(['moon', 'sun', 'planet', 'tristar', 'orb', 'rabbit']);
 
-type BadgeKind = 'star' | 'moon' | 'sun' | 'glitter-star' | 'galaxy' | 'tristar' | 'orb' | 'rabbit';
+type BadgeKind = 'star' | 'moon' | 'sun' | 'glitter-star' | 'planet' | 'tristar' | 'orb' | 'rabbit';
 
 function badgeKind(tier: string): BadgeKind {
   if (tier === 'sun') return 'sun';
-  if (GALAXY_TIERS.has(tier)) return 'galaxy';
+  if (PLANET_TIERS.has(tier)) return 'planet';
   if (TRISTAR_TIERS.has(tier)) return 'tristar';
   if (tier === 'gold_orb') return 'orb';
   if (tier === 'white_rabbit') return 'rabbit';
@@ -195,32 +195,34 @@ const SUN_PALETTES = {
   },
 } as const;
 
-const GALAXY_PALETTES = {
+const PLANET_PALETTES = {
   silver_galaxy: {
-    disk: '#1b2233',
-    haze: '#dbe4f5',
-    arm: '#f4f7ff',
-    armAlt: '#9aa8c7',
-    core: ['#ffffff', '#d7deee', '#8b97b3'],
-    spark: '#ffffff',
+    planet: ['#ffffff', '#eceef6', '#c5cad8', '#8b91a3'],
+    ring: '#f5ce45',
+    ringShade: '#d4a82e',
   },
   gold_galaxy: {
-    disk: '#3a2a08',
-    haze: '#ffe7a3',
-    arm: '#fff4c8',
-    armAlt: '#e0b03a',
-    core: ['#fffef6', '#ffe27a', '#d4a017'],
-    spark: '#fff6d0',
+    planet: ['#fffceb', '#ffe27a', '#e0b03a', '#a67c1a'],
+    ring: '#ff5596',
+    ringShade: '#d63d78',
   },
   ruby_galaxy: {
-    disk: '#3a0d18',
-    haze: '#ffb3c4',
-    arm: '#ffd0da',
-    armAlt: '#e11d48',
-    core: ['#fff1f4', '#fb7185', '#9f1239'],
-    spark: '#ffe4ea',
+    planet: ['#ffe4ee', '#ff8fb3', '#ff5596', '#c2185b'],
+    ring: '#5e4cb0',
+    ringShade: '#43358a',
   },
 } as const;
+
+function planetRingPath(): string {
+  return [
+    'M1.2 12',
+    'A10.8 3.55 0 1 0 22.8 12',
+    'A10.8 3.55 0 1 0 1.2 12',
+    'M5.15 12',
+    'A6.85 2.15 0 1 1 18.85 12',
+    'A6.85 2.15 0 1 1 5.15 12',
+  ].join(' ');
+}
 
 const TRISTAR_FILLS: Record<string, [string, string, string]> = {
   silver_tristar: ['#f4f4fa', '#d5d5e4', '#f4f4fa'],
@@ -228,17 +230,6 @@ const TRISTAR_FILLS: Record<string, [string, string, string]> = {
   ruby_tristar: ['#fb7185', '#e11d48', '#fb7185'],
   mixed_tristar: ['#33c15b', '#f5ce45', '#ff5596'],
 };
-
-function galaxySpiral(phase: number, turns = 1.15, startR = 1.6, endR = 8.6, steps = 26): string {
-  const pts: string[] = [];
-  for (let i = 0; i <= steps; i += 1) {
-    const t = i / steps;
-    const angle = phase + t * turns * Math.PI * 2;
-    const radius = startR + (endR - startR) * t;
-    pts.push(`${(12 + Math.cos(angle) * radius).toFixed(2)},${(12 + Math.sin(angle) * radius).toFixed(2)}`);
-  }
-  return `M${pts.join('L')}`;
-}
 
 function Sparkle({ x, y, scale, delay }: { x: number; y: number; scale: number; delay: string }) {
   return (
@@ -508,7 +499,7 @@ function SunBadge({
   );
 }
 
-function GalaxyBadge({
+function PlanetBadge({
   tier,
   iconSize,
   gradientId,
@@ -521,9 +512,12 @@ function GalaxyBadge({
   className: string;
   style: CSSProperties;
 }) {
-  const palette = GALAXY_PALETTES[tier as keyof typeof GALAXY_PALETTES] ?? GALAXY_PALETTES.silver_galaxy;
-  const coreId = `galaxy-core-${gradientId}`;
-  const hazeId = `galaxy-haze-${gradientId}`;
+  const palette = PLANET_PALETTES[tier as keyof typeof PLANET_PALETTES] ?? PLANET_PALETTES.silver_galaxy;
+  const planetId = `planet-${gradientId}`;
+  const ringId = `planet-ring-${gradientId}`;
+  const backClipId = `planet-back-${gradientId}`;
+  const frontClipId = `planet-front-${gradientId}`;
+  const ringPath = planetRingPath();
 
   return (
     <svg
@@ -536,40 +530,32 @@ function GalaxyBadge({
       style={style}
     >
       <defs>
-        <radialGradient id={hazeId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={palette.haze} stopOpacity="0.95" />
-          <stop offset="70%" stopColor={palette.armAlt} stopOpacity="0.35" />
-          <stop offset="100%" stopColor={palette.armAlt} stopOpacity="0" />
+        <radialGradient id={planetId} cx="36%" cy="32%" r="72%">
+          <stop offset="0%" stopColor={palette.planet[0]} />
+          <stop offset="38%" stopColor={palette.planet[1]} />
+          <stop offset="72%" stopColor={palette.planet[2]} />
+          <stop offset="100%" stopColor={palette.planet[3]} />
         </radialGradient>
-        <radialGradient id={coreId} cx="42%" cy="40%" r="70%">
-          <stop offset="0%" stopColor={palette.core[0]} />
-          <stop offset="55%" stopColor={palette.core[1]} />
-          <stop offset="100%" stopColor={palette.core[2]} />
-        </radialGradient>
+        <linearGradient id={ringId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor={palette.ringShade} />
+          <stop offset="45%" stopColor={palette.ring} />
+          <stop offset="100%" stopColor={palette.ringShade} />
+        </linearGradient>
+        <clipPath id={backClipId}>
+          <rect x="0" y="0" width="24" height="12.15" />
+        </clipPath>
+        <clipPath id={frontClipId}>
+          <rect x="0" y="11.85" width="24" height="12.15" />
+        </clipPath>
       </defs>
-      <circle cx="12" cy="12" r="10.4" fill={palette.disk} />
-      <circle cx="12" cy="12" r="10.4" fill={`url(#${hazeId})`} opacity="0.45" />
-      <g className="points-galaxy-spin">
-        <path
-          d={galaxySpiral(0.2)}
-          fill="none"
-          stroke={palette.arm}
-          strokeWidth="2.55"
-          strokeLinecap="round"
-        />
-        <path
-          d={galaxySpiral(0.2 + Math.PI)}
-          fill="none"
-          stroke={palette.armAlt}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <circle cx="19.4" cy="8.1" r="0.55" fill={palette.spark} />
-        <circle cx="5.2" cy="15.6" r="0.48" fill={palette.arm} />
-        <circle cx="16.6" cy="18.1" r="0.4" fill={palette.spark} />
-        <circle cx="7.4" cy="6.8" r="0.36" fill={palette.spark} />
+      <g transform="rotate(-24 12 12)">
+        <path d={ringPath} fill={`url(#${ringId})`} fillRule="evenodd" clipPath={`url(#${backClipId})`} />
       </g>
-      <circle cx="12" cy="12" r="2.7" fill={`url(#${coreId})`} />
+      <circle cx="12" cy="12" r="6.15" fill={`url(#${planetId})`} />
+      <circle cx="10.15" cy="10.05" r="1.45" fill="#fff" opacity="0.55" />
+      <g transform="rotate(-24 12 12)">
+        <path d={ringPath} fill={`url(#${ringId})`} fillRule="evenodd" clipPath={`url(#${frontClipId})`} />
+      </g>
     </svg>
   );
 }
@@ -636,32 +622,18 @@ function RabbitBadge({
       style={style}
     >
       <circle className="points-badge-aura points-badge-aura--orb" cx="12" cy="12" r="8.4" />
-      <g className="points-rabbit-run">
-        <ellipse cx="4.55" cy="12.15" rx="1.95" ry="1.8" fill="#ffffff" />
-        <path
-          d="M6.6 14.9c-2.4.2-4.6-.4-5.5-1.6.8 1.8 3.1 2.8 5.3 2.3 1.2-.3 2-.1 2.4.8-.4-1.3-1.1-1.7-2.2-1.5z"
-          fill="#eef2fb"
-        />
-        <path
-          d="M8.4 15.4c-.3 1.9-.2 3.6-1.3 4.6 1.7.4 3.2-.9 3.4-2.8.1-1.2-.5-2.2-1.4-2.6z"
-          fill="#ffffff"
-        />
-        <ellipse cx="11.1" cy="13.05" rx="5.55" ry="3.35" transform="rotate(-20 11.1 13.05)" fill="#ffffff" />
-        <path
-          d="M14.7 14.2c2.1.2 3.9 1.5 4.2 3.1-1.4.6-3.2-.2-4.3-1.6-.6-.8-.5-1.5.1-1.5z"
-          fill="#eef2fb"
-        />
-        <path
-          d="M15.5 15.3c1.3 1.4 1.8 3.2 1 4.4-1.2.3-2.6-1.3-2.9-3 .7-.4 1.4-.9 1.9-1.4z"
-          fill="#ffffff"
-        />
-        <ellipse cx="12.55" cy="4.05" rx="1.28" ry="4.15" transform="rotate(-34 12.55 4.05)" fill="#ffffff" />
-        <ellipse cx="15.35" cy="3.55" rx="1.18" ry="4.35" transform="rotate(-8 15.35 3.55)" fill="#ffffff" />
-        <ellipse cx="12.6" cy="4.25" rx="0.55" ry="2.75" transform="rotate(-34 12.6 4.25)" fill="#ffd0dc" />
-        <ellipse cx="15.35" cy="3.8" rx="0.5" ry="2.9" transform="rotate(-8 15.35 3.8)" fill="#ffd0dc" />
-        <circle cx="16.85" cy="9.15" r="3.25" fill="#ffffff" />
-        <circle cx="18.05" cy="8.7" r="0.52" fill="#2a2438" />
-        <circle cx="19.55" cy="10.05" r="0.42" fill="#ff8fb3" />
+      <g className="points-rabbit-float">
+        <circle cx="6.15" cy="14.35" r="1.85" fill="#ffffff" />
+        <ellipse cx="11.15" cy="13.55" rx="5.15" ry="3.85" fill="#ffffff" />
+        <ellipse cx="8.55" cy="17.55" rx="1.55" ry="1.05" fill="#eef2fb" />
+        <ellipse cx="13.35" cy="17.7" rx="1.45" ry="1.0" fill="#ffffff" />
+        <ellipse cx="13.55" cy="5.15" rx="1.18" ry="3.85" transform="rotate(-14 13.55 5.15)" fill="#ffffff" />
+        <ellipse cx="16.55" cy="4.75" rx="1.12" ry="4.05" transform="rotate(12 16.55 4.75)" fill="#ffffff" />
+        <ellipse cx="13.6" cy="5.35" rx="0.5" ry="2.45" transform="rotate(-14 13.6 5.35)" fill="#ffd0dc" />
+        <ellipse cx="16.5" cy="5.0" rx="0.48" ry="2.6" transform="rotate(12 16.5 5.0)" fill="#ffd0dc" />
+        <circle cx="15.85" cy="10.15" r="3.2" fill="#ffffff" />
+        <circle cx="17.05" cy="9.7" r="0.5" fill="#2a2438" />
+        <circle cx="18.45" cy="10.95" r="0.4" fill="#ff8fb3" />
       </g>
     </svg>
   );
@@ -732,7 +704,7 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
   const scale =
     kind === 'sun'
       ? 0.62
-      : kind === 'galaxy' || kind === 'orb' || kind === 'rabbit'
+      : kind === 'planet' || kind === 'orb' || kind === 'rabbit'
         ? 0.76
         : kind === 'tristar'
           ? 0.78
@@ -751,7 +723,7 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
   } as CSSProperties;
   const className = [
     'points-star-badge',
-    kind === 'moon' || kind === 'sun' || kind === 'glitter-star' || kind === 'galaxy' || kind === 'tristar' || kind === 'orb' || kind === 'rabbit'
+    kind === 'moon' || kind === 'sun' || kind === 'glitter-star' || kind === 'planet' || kind === 'tristar' || kind === 'orb' || kind === 'rabbit'
       ? `points-star-badge--${kind === 'glitter-star' ? 'crimson' : kind}`
       : '',
     kind !== 'star' ? `points-star-badge--${tier}` : '',
@@ -760,8 +732,8 @@ export function PointsStarBadge({ tier, size = 30, linkable = false, children }:
   let icon: ReactNode;
   if (kind === 'sun') {
     icon = <SunBadge tier={tier} iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
-  } else if (kind === 'galaxy') {
-    icon = <GalaxyBadge tier={tier} iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
+  } else if (kind === 'planet') {
+    icon = <PlanetBadge tier={tier} iconSize={iconSize} gradientId={gradientId} className={className} style={style} />;
   } else if (kind === 'tristar') {
     icon = <TristarBadge tier={tier} iconSize={iconSize} className={className} style={style} />;
   } else if (kind === 'orb') {
