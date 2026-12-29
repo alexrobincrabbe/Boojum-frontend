@@ -230,7 +230,7 @@ const TRISTAR_FILLS: Record<string, [string, string, string]> = {
   silver_tristar: ['#f4f4fa', '#d5d5e4', '#f4f4fa'],
   gold_tristar: ['#ffe27a', '#f0c94a', '#ffe27a'],
   ruby_tristar: ['#fb7185', '#e11d48', '#fb7185'],
-  mixed_tristar: ['#f4f4fa', '#f0c94a', '#e11d48'],
+  mixed_tristar: ['#33c15b', '#f5ce45', '#ff5596'],
 };
 
 function galaxySpiral(phase: number, turns = 1.15, startR = 1.6, endR = 8.6, steps = 26): string {

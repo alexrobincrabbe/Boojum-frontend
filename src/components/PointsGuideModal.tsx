@@ -285,7 +285,7 @@ export function PointsGuideModal({ isOpen, onClose }: PointsGuideModalProps) {
               <li>Golden sun at 200,000, ruby sun at 250,000.</li>
               <li>Silver, golden, and ruby galaxies at 300,000 / 350,000 / 400,000.</li>
               <li>Three rotating silver, golden, and ruby stars at 500,000 / 600,000 / 700,000.</li>
-              <li>A silver, gold, and ruby star together at 800,000.</li>
+              <li>A green, yellow, and pink star together at 800,000.</li>
               <li>A pulsating golden orb with orbiting sparks at 900,000.</li>
             </ul>
           </section>
